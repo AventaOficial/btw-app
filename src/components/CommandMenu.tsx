@@ -15,7 +15,7 @@ export default function CommandMenu({ actions }: { actions: Action[] }) {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
   return <>
-    <div className={`fixed bottom-[calc(4.6rem+env(safe-area-inset-bottom))] right-[max(0.9rem,calc(50%-13.2rem))] z-40 flex flex-col items-end gap-2 ${open ? 'fab-open' : 'fab-closed'}`}>
+    <div className={`fixed bottom-[calc(72px+env(safe-area-inset-bottom))] right-[max(0.9rem,calc(50%-13.2rem))] z-40 flex flex-col items-end gap-2 ${open ? 'fab-open' : 'fab-closed'}`}>
       {actions.map((a, i) => (
         <button key={a.id} className="fab-item ghost bg-[#0c0c0e] backdrop-blur-md" style={{ transitionDelay: `${i * 28}ms` }} onClick={() => { a.run(); setOpen(false); }}>
           {a.label}

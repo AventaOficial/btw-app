@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import type { FruitId } from '../store';
 import {
-  BODY_FRONT, FALL_POLY, RISE_POLY, groundShadow, hatchPolygon, lerpPoly, noise, paintAscii, type Pt,
+  BODY_FRONT, hatchPolygon, noise, paintAscii, type Pt,
 } from '../lib/hatch';
+import { loadPose, morphPoses } from '../lib/poses';
 
 export type HatchScene = 'caida-ascenso' | 'fruto' | 'fisico';
 export type HatchMode = 'trazo' | 'ascii';
@@ -25,21 +26,6 @@ const FRUIT_POLY: Record<FruitId, Pt[]> = {
 };
 
 const clampFps = (n: number) => Math.min(18, Math.max(12, Math.round(n)));
-
-function drawFigure(ctx: CanvasRenderingContext2D, t: number, seed: number, ox = 0) {
-  const poly = lerpPoly(FALL_POLY, RISE_POLY, t).map(([x, y]) => [x + ox, y] as Pt);
-  hatchPolygon(ctx, poly, seed, 1.25, 0.96);
-  ctx.save();
-  ctx.strokeStyle = 'rgba(255,255,255,0.35)';
-  ctx.lineWidth = 0.8;
-  ctx.beginPath();
-  poly.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
-  ctx.closePath();
-  ctx.stroke();
-  ctx.restore();
-  const foot = poly.reduce((a, p) => (p[1] > a[1] ? p : a), poly[0]);
-  groundShadow(ctx, foot[0], foot[1] + 2, 36, seed);
-}
 
 function drawFruit(ctx: CanvasRenderingContext2D, fruit: FruitId, progress: number, seed: number) {
   const p = Math.max(0, Math.min(100, progress)) / 100;
@@ -81,8 +67,17 @@ export default function HatchMotion({
   const [reduced] = useState(() => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [visible, setVisible] = useState(true);
   const [frame, setFrame] = useState(0);
+  const [poses, setPoses] = useState<{ fall: HTMLImageElement; rise: HTMLImageElement } | null>(null);
   const rate = clampFps(fps);
-  const t = Math.max(0, Math.min(1, progress / 100));
+  const idle = reduced ? 0 : 0.5 - 0.5 * Math.cos((frame / (rate * 7)) * Math.PI * 2);
+  const t = Math.max(0, Math.min(1, progress > 0 ? progress / 100 : idle));
+
+  useEffect(() => {
+    if (scene !== 'caida-ascenso') return;
+    let live = true;
+    Promise.all([loadPose('caida'), loadPose('ascenso')]).then(([fall, rise]) => { if (live) setPoses({ fall, rise }); }).catch(() => {});
+    return () => { live = false; };
+  }, [scene]);
 
   useEffect(() => {
     const el = host.current;
@@ -102,8 +97,8 @@ export default function HatchMotion({
     const c = canvas.current;
     if (!c) return;
     const dpr = Math.min(2, window.devicePixelRatio || 1);
-    const w = scene === 'caida-ascenso' ? 240 : scene === 'fisico' ? 120 : 120;
-    const h = scene === 'caida-ascenso' ? 210 : scene === 'fisico' ? 210 : 90;
+    const w = scene === 'caida-ascenso' ? 300 : scene === 'fisico' ? 120 : 120;
+    const h = scene === 'caida-ascenso' ? 460 : scene === 'fisico' ? 210 : 90;
     c.width = w * dpr; c.height = h * dpr;
     c.style.width = '100%'; c.style.height = 'auto';
     const ctx = c.getContext('2d');
@@ -113,8 +108,7 @@ export default function HatchMotion({
     ctx.fillRect(0, 0, w, h);
     const seed = reduced ? 2 : frame * 1.7 + noise(frame) * 4;
     if (scene === 'caida-ascenso') {
-      drawFigure(ctx, 0, reduced ? 1 : seed, 0);
-      drawFigure(ctx, reduced ? 1 : t, reduced ? 3 : seed + 5, 110);
+      if (poses) morphPoses(ctx, poses.fall, poses.rise, reduced ? (progress > 50 ? 1 : 0) : t, reduced ? 0 : frame);
     } else if (scene === 'fruto') drawFruit(ctx, fruit, progress, seed);
     else drawBody(ctx, zone, seed);
     if (mode === 'ascii') {
@@ -122,9 +116,9 @@ export default function HatchMotion({
       snap.width = c.width; snap.height = c.height;
       snap.getContext('2d')?.drawImage(c, 0, 0);
       ctx.setTransform(1, 0, 0, 1, 0, 0);
-      paintAscii(ctx, snap, scene === 'caida-ascenso' ? 78 : scene === 'fisico' ? 48 : 56, mode === 'ascii');
+      paintAscii(ctx, snap, scene === 'caida-ascenso' ? 64 : scene === 'fisico' ? 48 : 56, mode === 'ascii');
     }
-  }, [scene, progress, fruit, zone, mode, frame, reduced, t]);
+  }, [scene, progress, fruit, zone, mode, frame, reduced, t, poses]);
 
   const aria = label ?? (scene === 'caida-ascenso' ? 'De la caída al ascenso' : scene === 'fisico' ? 'Físico de hoy' : `Fruto ${fruit}`);
   return (

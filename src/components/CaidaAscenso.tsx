@@ -20,7 +20,7 @@ export default function CaidaAscenso({ progress, beat }: { progress: number; bea
         </div>
       </div>
       <div className={punch ? 'punch' : ''}>
-        <HatchMotion scene="caida-ascenso" progress={progress} fps={12} mode={mode} className="mx-auto w-full" />
+        <HatchMotion scene="caida-ascenso" progress={progress} fps={12} mode={mode} className="mx-auto w-[78%]" />
       </div>
       <div className="flex justify-between px-2 text-[10px] uppercase tracking-[0.18em] text-white/40">
         <span>Caída</span><span className="mono"><Num value={progress} format={n => `${Math.round(n)}%`} /></span><span>Ascenso</span>
