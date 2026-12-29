@@ -10,7 +10,7 @@ const SUB = ['Desarrollo', 'Cerebro', 'Árbol', 'Frutos', 'Mentores'] as const;
 
 export default function Mente({ addMission }: { addMission: (m: Mission) => void }) {
   const [s, setS] = useState<(typeof SUB)[number]>('Desarrollo');
-  return <div className="space-y-3">
+  return <div className="stagger space-y-3">
     <div className="flex gap-1 overflow-x-auto pb-1">
       {SUB.map(x => <button key={x} className={`${x === s ? 'ghost bg-white/15' : 'ghost'} shrink-0 !px-3`} onClick={() => setS(x)}>{x}</button>)}
     </div>

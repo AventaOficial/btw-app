@@ -12,8 +12,8 @@ const FRUITS: { id: FruitId; name: string }[] = [
 export default function Frutos() {
   const [p, setP] = usePersist<Record<string, number>>('btw.fruits', EMPTY_FRUITS);
   const [missions] = usePersist<Mission[]>('btw.missions', SEED);
-  return <section className="space-y-3">
-    <h1 className="text-xl font-bold">Frutos</h1>
+  return <section className="stagger space-y-3">
+    <h1 className="display text-3xl font-semibold">Frutos</h1>
     <p className="text-xs text-white/50">El trazo solo avanza con datos registrados o misiones marcadas.</p>
     {FRUITS.map(f => {
       const value = fruitProgress(f.id, p, missions);

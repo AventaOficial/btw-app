@@ -5,6 +5,7 @@ import Agenda from '../components/Agenda';
 import Resumen from '../components/Resumen';
 import Check from '../components/Check';
 import Burst from '../components/Burst';
+import Pulse from '../components/Pulse';
 import Num from '../components/Num';
 import { EMPTY_PROFILE, usePersist, type Mission, type Mode, type Profile } from '../store';
 import { pushToast } from '../lib/toast';
@@ -20,7 +21,7 @@ export default function Hoy({ missions, setMissions, onTab }: {
   setMissions: (f: (m: Mission[]) => Mission[]) => void;
   onTab: (t: 'Hoy' | 'Salud' | 'Finanzas' | 'Mente') => void;
 }) {
-  const [q, setQ] = useState(0), [active, setActive] = useState<Mission | null>(null), [burst, setBurst] = useState(false);
+  const [q, setQ] = useState(0), [active, setActive] = useState<Mission | null>(null), [burst, setBurst] = useState(false), [pulse, setPulse] = useState(false);
   const [mode, setMode] = usePersist<Mode>('btw.mode', 'supervivencia');
   const [profile] = usePersist<Profile>('btw.profile', EMPTY_PROFILE);
   const full = mode === 'uno';
@@ -35,24 +36,28 @@ export default function Hoy({ missions, setMissions, onTab }: {
   useEffect(() => {
     if (missions.length && done === missions.length) {
       setBurst(true);
+      setPulse(true);
       const id = window.setTimeout(() => setBurst(false), 800);
       return () => clearTimeout(id);
     }
   }, [done, missions.length]);
 
   return (
-    <section className="relative space-y-3">
+    <section className="stagger relative space-y-3">
       <Burst show={burst} />
+      <Pulse show={pulse} onDone={() => setPulse(false)} />
       <header className="flex items-end justify-between gap-2">
         <div className="min-w-0">
           <p className="label">Hoy</p>
-          <h1 className="truncate text-xl font-bold">{profile.name ? profile.name : 'Born To Win'}</h1>
+          <h1 className="display truncate text-3xl font-semibold">{profile.name ? profile.name : 'Born To Win'}</h1>
         </div>
         {profile.goal && <p className="max-w-[46%] truncate text-right text-xs text-white/50">{profile.goal}</p>}
       </header>
-      <CaidaAscenso progress={progress} />
+      <CaidaAscenso progress={progress} beat={mode} />
+      <div className="h-1 overflow-hidden rounded-full bg-white/10"><div className="h-1 bg-white" style={{ width: `${progress}%` }} /></div>
+      <div className="flex justify-end"><button className="ghost !min-h-[36px] px-3 text-[11px]" onClick={() => setPulse(true)}>Pulso</button></div>
       <button className="card tilt w-full text-center" onClick={() => setQ((q + 1) % QUOTES.length)}>
-        <span key={q} className="block font-serif text-lg">{QUOTES[q][0]}</span>
+        <span key={q} className="display block text-2xl leading-tight">{QUOTES[q][0]}</span>
         <span className="mt-1 block text-xs text-white/50">{QUOTES[q][1]}</span>
       </button>
       {profile.why && <p className="px-1 text-xs text-white/50">¿Por qué? {profile.why}</p>}

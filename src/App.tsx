@@ -42,10 +42,12 @@ export default function App() {
   return (
     <div className="mx-auto min-h-dvh max-w-md px-3.5 pb-28 pt-[max(1rem,env(safe-area-inset-top))]">
       {gate ? <Onboarding onDone={() => setGate(false)} /> : <>
-        {tab === 'Hoy' && <Hoy missions={missions} setMissions={setMissions} onTab={go} />}
-        {tab === 'Salud' && <Salud />}
-        {tab === 'Finanzas' && <Finanzas />}
-        {tab === 'Mente' && <Mente addMission={m => setMissions(l => [...l, m])} />}
+        <div key={tab} className="stagger">
+          {tab === 'Hoy' && <Hoy missions={missions} setMissions={setMissions} onTab={go} />}
+          {tab === 'Salud' && <Salud />}
+          {tab === 'Finanzas' && <Finanzas />}
+          {tab === 'Mente' && <Mente addMission={m => setMissions(l => [...l, m])} />}
+        </div>
         <CommandMenu actions={[
           { id: 'mision', label: 'Misión', hint: 'Hoy', run: () => { setMissions(l => [...l, { id: Date.now(), easy: 'Acción de 2 min', full: 'Bloque de 20 min', easySec: 120, fullSec: 1200, why: 'Bajar la fricción.', done: false }]); go('Hoy'); pushToast('Misión añadida'); } },
           { id: 'entreno', label: 'Entreno', hint: 'Salud', run: () => go('Salud') },

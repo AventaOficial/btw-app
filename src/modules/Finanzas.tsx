@@ -10,9 +10,10 @@ const SHADE = ['#fff', '#a3a3a3', '#525252'];
 const sum = (l: Tx[]) => l.reduce((a, t) => a + t.amount, 0);
 
 function spark(values: number[]) {
-  if (values.length < 2) return '';
+  if (values.length < 2) return { d: '', x: 110, y: 22 };
   const min = Math.min(...values), max = Math.max(...values), span = max - min || 1;
-  return values.map((v, i) => `${i ? 'L' : 'M'}${(i / (values.length - 1)) * 110 + 4} ${40 - ((v - min) / span) * 32}`).join(' ');
+  const pts = values.map((v, i) => ({ x: (i / (values.length - 1)) * 110 + 4, y: 40 - ((v - min) / span) * 32 }));
+  return { d: pts.map((p, i) => `${i ? 'L' : 'M'}${p.x} ${p.y}`).join(' '), x: pts[pts.length - 1].x, y: pts[pts.length - 1].y };
 }
 
 export default function Finanzas() {
@@ -31,17 +32,21 @@ export default function Finanzas() {
     return acc;
   }, [wallet === 'todas' ? opening : 0]);
   const total = sum(exp); let used = 0;
+  const line = spark(series);
 
-  return <section className="space-y-3">
+  return <section className="stagger space-y-3">
     <p className="label">Finanzas</p>
-    <h1 className="text-xl font-bold">Flujo</h1>
+    <h1 className="display text-3xl font-semibold">Flujo</h1>
     <div className="flex flex-wrap gap-1.5">{WALLETS.map(w => <button key={w} className={`${w === wallet ? 'btn' : 'ghost'} capitalize`} onClick={() => setWallet(w)}>{w}</button>)}</div>
     <div className="flex gap-1">{(Object.keys(RANGES) as (keyof typeof RANGES)[]).map(r => <button key={r} className={`${r === range ? 'ghost bg-white/15' : 'ghost'} min-w-0 flex-1 !px-1`} onClick={() => setRange(r)}>{r}</button>)}</div>
     <div className="card tilt">
       <p className="label">Balance</p>
       <p className="text-2xl font-bold"><Num value={balance} format={money} /></p>
-      <svg viewBox="0 0 118 44" className="mt-2 h-12 w-full" aria-hidden="true">
-        <path d={spark(series)} fill="none" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" />
+      <svg viewBox="0 0 118 44" className="mt-2 h-16 w-full" aria-hidden="true">
+        {[8, 16, 24, 32, 40].map(y => <line key={y} x1="0" x2="118" y1={y} y2={y} stroke="rgba(255,255,255,0.07)" />)}
+        {[20, 40, 60, 80, 100].map(x => <line key={x} x1={x} x2={x} y1="4" y2="42" stroke="rgba(255,255,255,0.07)" />)}
+        <path className="draw" d={line.d} fill="none" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" pathLength={100} />
+        <circle className="glow-node" cx={line.x} cy={line.y} r="2.4" fill="#fff" />
       </svg>
       <p className="text-xs text-white/55">Ingresos {money(sum(inc))} · gastos {money(total)}</p>
     </div>

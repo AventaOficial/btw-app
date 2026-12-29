@@ -122,14 +122,23 @@ export default function HatchMotion({
       snap.width = c.width; snap.height = c.height;
       snap.getContext('2d')?.drawImage(c, 0, 0);
       ctx.setTransform(1, 0, 0, 1, 0, 0);
-      paintAscii(ctx, snap, scene === 'fisico' ? 36 : 40);
+      paintAscii(ctx, snap, scene === 'caida-ascenso' ? 78 : scene === 'fisico' ? 48 : 56, mode === 'ascii');
     }
   }, [scene, progress, fruit, zone, mode, frame, reduced, t]);
 
   const aria = label ?? (scene === 'caida-ascenso' ? 'De la caída al ascenso' : scene === 'fisico' ? 'Físico de hoy' : `Fruto ${fruit}`);
   return (
-    <div ref={host} className={className}>
+    <div ref={host} className={`hero-stage ${className ?? ''}`}>
       <canvas ref={canvas} role="img" aria-label={aria} className="mx-auto block max-w-full" />
+      {scene === 'caida-ascenso' && (
+        <svg className="grain" aria-hidden="true">
+          <filter id="btw-grain">
+            <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch" />
+            <feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.09 0" />
+          </filter>
+          <rect width="100%" height="100%" filter="url(#btw-grain)" />
+        </svg>
+      )}
     </div>
   );
 }

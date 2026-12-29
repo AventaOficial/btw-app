@@ -59,8 +59,8 @@ export function groundShadow(ctx: CanvasRenderingContext2D, cx: number, y: numbe
 
 const ASCII = ' .:-=+*#%@';
 
-export function paintAscii(ctx: CanvasRenderingContext2D, src: HTMLCanvasElement, cols = 42) {
-  const rows = Math.max(18, Math.round(cols * (src.height / src.width) * 0.52));
+export function paintAscii(ctx: CanvasRenderingContext2D, src: HTMLCanvasElement, cols = 72, glow = true) {
+  const rows = Math.max(28, Math.round(cols * (src.height / src.width) * 0.58));
   const tmp = document.createElement('canvas');
   tmp.width = cols; tmp.height = rows;
   const t = tmp.getContext('2d');
@@ -70,8 +70,9 @@ export function paintAscii(ctx: CanvasRenderingContext2D, src: HTMLCanvasElement
   ctx.fillStyle = '#000';
   ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
   ctx.fillStyle = '#fff';
-  ctx.font = `${Math.max(7, ctx.canvas.width / cols)}px ui-monospace, monospace`;
+  ctx.font = `${Math.max(6, ctx.canvas.width / cols * 0.92)}px ui-monospace, monospace`;
   ctx.textBaseline = 'top';
+  if (glow) { ctx.shadowColor = 'rgba(255,255,255,0.55)'; ctx.shadowBlur = 7; }
   const cw = ctx.canvas.width / cols, ch = ctx.canvas.height / rows;
   for (let y = 0; y < rows; y++) {
     for (let x = 0; x < cols; x++) {
@@ -81,6 +82,7 @@ export function paintAscii(ctx: CanvasRenderingContext2D, src: HTMLCanvasElement
       if (chs !== ' ') ctx.fillText(chs, x * cw, y * ch);
     }
   }
+  ctx.shadowBlur = 0;
 }
 
 /** Perfil Caída: encorvado, mirada abajo. Coordenadas en 120×210. */

@@ -35,14 +35,16 @@ export default function Salud() {
     pushToast('Comida registrada', () => setH({ ...today, ...prev }));
   };
 
-  return <section className="space-y-3">
+  return <section className="stagger space-y-3">
     <p className="label">Salud</p>
-    <h1 className="text-xl font-bold">Físico de hoy</h1>
+    <h1 className="display text-3xl font-semibold">Físico de hoy</h1>
     <div className="card">
       <div className="flex flex-wrap gap-1.5">{ZONES.map(([id, name]) => (
         <button key={id} className={`${id === zone ? 'btn' : 'ghost'} !px-3 text-[11px]`} onClick={() => setZone(id)}>{name}</button>
       ))}</div>
-      <HatchMotion scene="fisico" zone={zone} fps={12} className="mx-auto my-2 w-[62%]" />
+      <div className="spotlight mx-auto my-2 w-[78%] py-3">
+        <HatchMotion scene="fisico" zone={zone} fps={12} className="mx-auto w-[72%]" />
+      </div>
       <button className="btn w-full" onClick={toggle}><Swap a="Empezar" b="Pausar" on={!!since} /></button>
     </div>
     <div className="card tilt">
