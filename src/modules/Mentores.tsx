@@ -11,7 +11,7 @@ export default function Mentores() {
       setList([{ id, title: title.trim() || 'Video guardado' }, ...list.filter(m => m.id !== id)]); setUrl(''); setTitle(''); setError(''); }}>
       <input className="field" value={url} onChange={e => setUrl(e.target.value)} placeholder="Link de YouTube" aria-label="Link de YouTube" />
       <input className="field" value={title} onChange={e => setTitle(e.target.value)} placeholder="Mentor o título" aria-label="Mentor o título" />
-      <button className="btn w-full">Guardar mentor</button>{error && <p className="text-xs">{error}</p>}
+      <button className="ghost w-full">Guardar mentor</button>{error && <p className="text-xs">{error}</p>}
     </form>
     {list.map(m => <a key={m.id} className="card block" href={`https://www.youtube.com/watch?v=${m.id}`} target="_blank" rel="noreferrer">
       <img className="aspect-video w-full rounded-xl object-cover grayscale" src={`https://img.youtube.com/vi/${m.id}/hqdefault.jpg`} alt="" />

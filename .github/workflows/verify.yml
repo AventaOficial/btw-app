@@ -12,11 +12,11 @@ jobs:
     env:
       BASE_PATH: /${{ github.event.repository.name }}/
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
-          node-version: 20
-      - uses: actions/cache@v4
+          node-version: 22
+      - uses: actions/cache@v5
         with:
           path: ~/.npm
           key: npm-${{ runner.os }}-${{ hashFiles('package.json', 'package-lock.json') }}
@@ -27,7 +27,7 @@ jobs:
       # Levanta vite preview, mide las vistas a 356 px y cierra el servidor
       - run: npm run check:overflow
       - if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v4
         with:
           path: dist
   # Solo GitHub Pages. Si publicas con Vercel, borra este job y el paso de arriba.

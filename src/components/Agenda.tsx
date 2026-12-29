@@ -14,7 +14,7 @@ export default function Agenda() {
   const state = !next ? '' : now < mins(next.time) ? 'Pendiente' : now < mins(next.time) + next.min ? 'En curso' : 'Atrasado';
   const patch = (id: number, p: Partial<Block>) => setAll(all.map(b => b.id === id ? { ...b, ...p } : b));
   return <div className="card space-y-2"><h2 className="font-semibold">Siguiente bloque</h2>
-    <div className="flex gap-1">{['Todo', 'Mañana', 'Tarde', 'Noche'].map(s => <button key={s} className={`${s === filter ? 'btn' : 'ghost'} min-w-0 flex-1 !px-1`} onClick={() => setFilter(s)}>{s}</button>)}</div>
+    <div className="flex gap-1">{['Todo', 'Mañana', 'Tarde', 'Noche'].map(s => <button key={s} className={`${s === filter ? 'ghost bg-white/15' : 'ghost'} min-w-0 flex-1 !px-1`} onClick={() => setFilter(s)}>{s}</button>)}</div>
     {next ? <><p className="text-xs text-white/50">{state}{state === 'Atrasado' && ': puedes empezarlo ahora o moverlo'}</p>
       <p className="text-sm">{next.time}, {next.title} ({next.min} min)</p>
       <div className="flex gap-2"><button className="btn" onClick={() => setRun(next)}>Empezar</button>
@@ -25,7 +25,7 @@ export default function Agenda() {
         <input className="field" type="time" required aria-label="Hora" value={time} onChange={e => setTime(e.target.value)} />
         <input className="field" required placeholder="Título" aria-label="Título" value={title} onChange={e => setTitle(e.target.value)} />
         <input className="field" type="number" min="1" required placeholder="Minutos" aria-label="Minutos" value={min} onChange={e => setMin(e.target.value)} />
-        <button className="btn">Guardar bloque</button></form></details>
+        <button className="ghost">Guardar bloque</button></form></details>
     {run && <Timer title={run.title} seconds={run.min * 60} onDone={() => { patch(run.id, { done: true }); setRun(null); }} onClose={() => setRun(null)} />}
   </div>;
 }

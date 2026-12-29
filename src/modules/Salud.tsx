@@ -14,7 +14,7 @@ export default function Salud() {
   const toggle = () => { if (since) { setAcc(acc + Date.now() - since); setSince(0); } else setSince(Date.now()); };
   return <section className="space-y-3"><h1 className="text-xl font-bold">Salud</h1>
     <div className="card">
-      <div className="flex gap-2">{ZONES.map((z, i) => <button key={z[0]} className={i === zone ? 'btn' : 'ghost'} onClick={() => setZone(i)}>{z[0]}</button>)}</div>
+      <div className="flex gap-2">{ZONES.map((z, i) => <button key={z[0]} className={`${i === zone ? 'btn' : 'ghost'} min-w-0 flex-1`} onClick={() => setZone(i)}>{z[0]}</button>)}</div>
       <svg viewBox="0 0 120 220" className="mx-auto my-2 h-56" role="img" aria-label={`Zona de hoy: ${ZONES[zone][0]}`}>
         <g fill="#fff" fillOpacity=".15"><ellipse cx="60" cy="22" rx="11" ry="13" /><path d="M36 46Q60 36 84 46L96 108H86L78 66V110L76 126L68 212H62L60 135L58 212H52L44 126L42 110V66L34 108H24Z" /></g>
         <path d={ZONES[zone][1]} fill="#fff" />
@@ -31,6 +31,6 @@ export default function Salud() {
         <button className="ghost" onClick={() => add({ water: today.water + 0.25 })}>+ agua</button>
         <button className="ghost" onClick={() => add({ water: Math.max(0, today.water - 0.25) })}>− agua</button></div></div>
     <div className="grid grid-cols-2 gap-2">{habits.map(x => { const on = x.dates.includes(day()); return <div key={x.id} className="card min-w-0 space-y-2"><p className="text-sm">{x.name}</p><Matrix dates={x.dates} />
-      <button className={`${on ? 'btn' : 'ghost'} w-full`} aria-pressed={on} onClick={() => setHabits(habits.map(y => y.id !== x.id ? y : { ...y, dates: on ? y.dates.filter(d => d !== day()) : [...y.dates, day()] }))}>{on ? 'Hecho' : 'Check-In'}</button></div>; })}</div>
+      <button className="ghost w-full" aria-pressed={on} onClick={() => setHabits(habits.map(y => y.id !== x.id ? y : { ...y, dates: on ? y.dates.filter(d => d !== day()) : [...y.dates, day()] }))}>{on ? 'Hecho' : 'Check-In'}</button></div>; })}</div>
   </section>;
 }

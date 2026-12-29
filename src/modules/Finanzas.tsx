@@ -17,7 +17,7 @@ export default function Finanzas() {
   const total = sum(exp); let used = 0;
   return <section className="space-y-3"><h1 className="text-xl font-bold">Finanzas</h1>
     <div className="flex flex-wrap gap-1.5">{WALLETS.map(w => <button key={w} className={`${w === wallet ? 'btn' : 'ghost'} capitalize`} onClick={() => setWallet(w)}>{w}</button>)}</div>
-    <div className="flex gap-1">{(Object.keys(RANGES) as (keyof typeof RANGES)[]).map(r => <button key={r} className={`${r === range ? 'btn' : 'ghost'} min-w-0 flex-1 !px-1`} onClick={() => setRange(r)}>{r}</button>)}</div>
+    <div className="flex gap-1">{(Object.keys(RANGES) as (keyof typeof RANGES)[]).map(r => <button key={r} className={`${r === range ? 'ghost bg-white/15' : 'ghost'} min-w-0 flex-1 !px-1`} onClick={() => setRange(r)}>{r}</button>)}</div>
     <div className="card"><p className="text-xs text-white/50">Balance</p><p className="text-2xl font-bold tabular-nums">{money(balance)}</p><p className="text-xs">Ingresos {money(sum(inc))}, gastos {money(total)}</p></div>
     <div className="card text-sm"><h2 className="font-semibold">Fuentes de ingresos</h2>{inc.length ? [...new Set(inc.map(t => t.concept))].map(c => <p key={c} className="flex justify-between gap-2"><span>{c}</span><span>{money(sum(inc.filter(t => t.concept === c)))}</span></p>) : <p className="text-xs text-white/50">Sin ingresos en este rango.</p>}</div>
     <div className="card text-sm"><h2 className="font-semibold">Gastos</h2>
