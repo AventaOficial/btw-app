@@ -42,6 +42,10 @@ export default function Desarrollo({ addMission }: { addMission: (m: Mission) =>
     <section className="space-y-3">
       <h1 className="text-xl font-bold">¿A dónde iremos hoy?</h1>
       {profile.goal && <p className="text-xs text-white/50">Meta activa: {profile.goal}</p>}
+      <div className="card">
+        <p className="label">Pulso de realidad</p>
+        <p className="text-sm">Balance {money(balance)} · Domo {fruitProgress('domo', fruits, missions) ?? 'sin registro'}{typeof fruitProgress('domo', fruits, missions) === 'number' ? '%' : ''}</p>
+      </div>
       <form className="space-y-2" onSubmit={e => { e.preventDefault(); setGoal(text.trim()); setText(''); }}>
         <input className="field" value={text} onChange={e => setText(e.target.value)} placeholder="Tu meta o bloqueo" aria-label="Tu meta o bloqueo" />
         <button className="btn w-full">Ver caminos</button>

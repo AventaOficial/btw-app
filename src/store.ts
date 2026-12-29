@@ -13,6 +13,10 @@ export type Block = { id: number; date: string; time: string; title: string; min
 export type Fail = { date: string; note: string };
 export type Mentor = { id: string; title: string };
 export type FruitId = 'domo' | 'moto' | 'casa' | 'familia';
+export type NodeCard = {
+  id: string; title: string; summary: string; notes: string; comments: string;
+  ideas: string[]; discarded: string[]; roadmap: string[]; updates: string[];
+};
 
 const cache = new Map<string, unknown>();
 const subs = new Map<string, Set<() => void>>();
@@ -69,7 +73,17 @@ export const SEED: Mission[] = [
 ];
 export const day = (offset = 0) => { const d = new Date(); d.setDate(d.getDate() + offset); return d.toLocaleDateString('en-CA'); };
 export const HABITS: Habit[] = ['Beber agua', 'Diario', 'Ejercicio', 'Leer'].map(name => ({ id: name, name, dates: [] }));
-export const EMPTY_HEALTH = { date: '', kcal: 0, prot: 0, water: 0, sets: 0 };
+export const EMPTY_HEALTH = { date: '', kcal: 0, prot: 0, water: 0, sets: 0, lastSets: 0, lastDate: '' };
+export const NODES: NodeCard[] = [
+  { id: 'btw', title: 'Born To Win', summary: 'Sistema operativo personal de mentalidad, salud, finanzas y ejecución.', notes: '', comments: '', ideas: ['Unificar Hoy y Desarrollo'], discarded: [], roadmap: ['MVP V1.0', 'BTW Plus'], updates: ['Base monocromática'] },
+  { id: 'domo', title: 'Domo $90k', summary: 'Meta de capital y estructura.', notes: '', comments: '', ideas: [], discarded: [], roadmap: ['Medir saldo real'], updates: [] },
+  { id: 'aventa', title: 'Aventa', summary: 'Motor de ingreso paralelo.', notes: '', comments: '', ideas: [], discarded: [], roadmap: ['Primera venta'], updates: [] },
+  { id: 'moto', title: 'Moto', summary: 'Libertad y dominio práctico.', notes: '', comments: '', ideas: [], discarded: [], roadmap: ['Ruta base'], updates: [] },
+  { id: 'salud', title: 'Salud', summary: 'Entreno, nutrición y hábitos.', notes: '', comments: '', ideas: [], discarded: [], roadmap: ['Racha 14D'], updates: [] },
+  { id: 'finanzas', title: 'Finanzas', summary: 'Flujo por wallets y fechas.', notes: '', comments: '', ideas: [], discarded: [], roadmap: ['Cerrar el mes'], updates: [] },
+  { id: 'porque', title: '¿Por qué?', summary: 'Motivo raíz del día.', notes: '', comments: '', ideas: [], discarded: [], roadmap: [], updates: [] },
+  { id: 'habitos', title: 'Hábitos', summary: 'Matriz 7×5 monocromática.', notes: '', comments: '', ideas: [], discarded: [], roadmap: [], updates: [] },
+];
 export const EMPTY_FRUITS: Record<string, number> = {};
 export const EMPTY_PROFILE: Profile = { name: '', goal: '', why: '', mode: 'supervivencia' };
 export const EMPTY_ONBOARDING: Onboarding = { done: false, skipped: false };
@@ -79,6 +93,7 @@ export const KEYS = {
   missions: 'btw.missions', health: 'btw.health', habits: 'btw.habits', txs: 'btw.txs', opening: 'btw.opening',
   fruits: 'btw.fruits', decisions: 'btw.decisions', mentors: 'btw.mentors', agenda: 'btw.agenda', fails: 'btw.fails',
   profile: 'btw.profile', onboarding: 'btw.onboarding', mode: 'btw.mode', backups: 'btw.backups', legacy: 'btw.legacy',
+  nodes: 'btw.nodes',
 } as const;
 
 export function snapshotBackup(reason: string) {

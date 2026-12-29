@@ -11,8 +11,17 @@ const measure = async (name) => {
 await measure('Onboarding');
 const skip = page.getByRole('button', { name: 'Omitir e ir a Hoy' });
 if (await skip.count()) await skip.click();
-for (const tab of ['Hoy', 'Salud', 'Finanzas', 'Mente', 'Frutos', 'Mentores']) {
-  await page.getByRole('button', { name: tab, exact: true }).click();
+await page.getByRole('navigation').waitFor();
+const nav = (name) => page.getByRole('navigation').getByRole('button', { name, exact: true });
+for (const tab of ['Hoy', 'Salud', 'Finanzas', 'Mente']) {
+  await nav(tab).click();
   await measure(tab);
 }
+for (const sub of ['Desarrollo', 'Cerebro', 'Árbol', 'Frutos', 'Mentores']) {
+  await page.getByRole('button', { name: sub, exact: true }).click();
+  await measure(sub);
+}
+await page.getByRole('button', { name: 'Cerebro', exact: true }).click();
+await page.locator('svg[aria-label="Grafo de nodos"] text').first().click();
+await measure('Ficha');
 await b.close(); process.exitCode = bad ? 1 : 0;

@@ -14,7 +14,8 @@ export default function Mentores() {
       <button className="ghost w-full">Guardar mentor</button>{error && <p className="text-xs">{error}</p>}
     </form>
     {list.map(m => <a key={m.id} className="card block" href={`https://www.youtube.com/watch?v=${m.id}`} target="_blank" rel="noreferrer">
-      <img className="aspect-video w-full rounded-xl object-cover grayscale" src={`https://img.youtube.com/vi/${m.id}/hqdefault.jpg`} alt="" />
+      <div className="skeleton aspect-video w-full" />
+      <img className="aspect-video w-full rounded-xl object-cover grayscale" src={`https://img.youtube.com/vi/${m.id}/hqdefault.jpg`} alt="" onLoad={e => { (e.currentTarget.previousElementSibling as HTMLElement | null)?.remove(); }} />
       <p className="mt-2 text-sm">{m.title}</p></a>)}
   </section>;
 }

@@ -1,70 +1,88 @@
 import { useEffect, useRef, useState } from 'react';
 import type { FruitId } from '../store';
+import {
+  BODY_FRONT, FALL_POLY, RISE_POLY, groundShadow, hatchPolygon, lerpPoly, noise, paintAscii, type Pt,
+} from '../lib/hatch';
 
-export type HatchScene = 'caida-ascenso' | 'fruto';
+export type HatchScene = 'caida-ascenso' | 'fruto' | 'fisico';
+export type HatchMode = 'trazo' | 'ascii';
 export type HatchMotionProps = {
-  /** Escena de trazo: ciclo Caída→Ascenso o construcción de un Fruto. */
   scene: HatchScene;
-  /** Avance registrado 0–100. En frutos recorta el trazo; en caída-ascenso interpola la pose. */
   progress?: number;
   fruit?: FruitId;
-  /** Fotogramas por segundo. Se limita a 12–18. */
+  zone?: 'torso' | 'core' | 'pierna' | 'espalda' | 'brazos';
   fps?: number;
+  mode?: HatchMode;
   className?: string;
   label?: string;
 };
 
-type P = [number, number];
-const FALL: P[] = [[78, 52], [68, 62], [56, 100], [64, 135], [58, 170], [74, 90], [78, 116]];
-const RISE: P[] = [[66, 22], [60, 38], [58, 95], [60, 132], [58, 170], [52, 68], [52, 98]];
-const BONES: [number, number, number][] = [[1, 2, 11], [2, 3, 8], [3, 4, 5], [1, 5, 4], [5, 6, 3]];
-const FRUIT_PATH: Record<FruitId, string> = {
-  domo: 'M10 70H110M20 70C20 0 100 0 100 70M20 70L40 30L60 70L80 30L100 70M40 30H80L60 17Z',
-  moto: 'M10 55a15 15 0 1 0 30 0a15 15 0 1 0-30 0M80 55a15 15 0 1 0 30 0a15 15 0 1 0-30 0M25 55L48 35H75L95 55M48 35L62 55H25M75 35L70 22H82',
-  casa: 'M10 70H110M25 70V38L60 12L95 38V70M50 70V48H70V70M32 45H43V56H32ZM77 45H88V56H77Z',
-  familia: 'M25 22a8 8 0 1 0 1 0M25 38V55L17 70M25 55L33 70M60 40a6 6 0 1 0 1 0M60 52V62L54 70M60 62L66 70M95 22a8 8 0 1 0 1 0M95 38V55L87 70M95 55L103 70M25 44L60 56L95 44',
+const FRUIT_POLY: Record<FruitId, Pt[]> = {
+  domo: [[18, 78], [22, 52], [36, 28], [60, 16], [84, 28], [98, 52], [102, 78]],
+  moto: [[18, 68], [30, 68], [36, 56], [50, 40], [72, 38], [88, 50], [100, 68], [88, 72], [70, 58], [52, 72], [34, 72]],
+  casa: [[18, 78], [18, 46], [60, 16], [102, 46], [102, 78], [70, 78], [70, 54], [50, 54], [50, 78]],
+  familia: [[24, 30], [34, 30], [36, 42], [42, 78], [28, 78], [22, 46], [24, 30], [54, 42], [64, 42], [68, 78], [50, 78], [54, 42], [86, 30], [96, 30], [100, 78], [84, 78], [86, 42]],
 };
-const FRAMES = 24;
-const noise = (n: number) => { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x) - 0.5; };
+
 const clampFps = (n: number) => Math.min(18, Math.max(12, Math.round(n)));
 
-function hatchFigure(t: number, seed: number) {
-  const p = FALL.map((a, i) => [a[0] + (RISE[i][0] - a[0]) * t, a[1] + (RISE[i][1] - a[1]) * t] as P);
-  let d = '';
-  BONES.forEach(([a, b, w], k) => {
-    const [x1, y1] = p[a], [x2, y2] = p[b], len = Math.hypot(x2 - x1, y2 - y1) || 1;
-    const nx = -(y2 - y1) / len, ny = (x2 - x1) / len;
-    for (let i = 0; i <= 14; i++) {
-      const u = i / 14, x = x1 + (x2 - x1) * u, y = y1 + (y2 - y1) * u, j = noise(seed + k * 31 + i) * 5;
-      d += `M${x + nx * w + j} ${y + ny * w}L${x - nx * w} ${y - ny * w + j}`;
-    }
-  });
-  for (let i = 0; i < 12; i++) {
-    const j = noise(seed + i) * 3, r = 10 - (i % 4);
-    d += `M${p[0][0] - r + j} ${p[0][1]}a${r} ${r + 2} ${i * 15} 1 0 ${r * 2} ${j}a${r} ${r + 2} 0 1 0 ${-r * 2} ${-j}`;
-  }
-  return d;
+function drawFigure(ctx: CanvasRenderingContext2D, t: number, seed: number, ox = 0) {
+  const poly = lerpPoly(FALL_POLY, RISE_POLY, t).map(([x, y]) => [x + ox, y] as Pt);
+  hatchPolygon(ctx, poly, seed, 1.25, 0.96);
+  ctx.save();
+  ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+  ctx.lineWidth = 0.8;
+  ctx.beginPath();
+  poly.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+  ctx.closePath();
+  ctx.stroke();
+  ctx.restore();
+  const foot = poly.reduce((a, p) => (p[1] > a[1] ? p : a), poly[0]);
+  groundShadow(ctx, foot[0], foot[1] + 2, 36, seed);
 }
 
-function hatchFruit(fruit: FruitId, progress: number, seed: number) {
+function drawFruit(ctx: CanvasRenderingContext2D, fruit: FruitId, progress: number, seed: number) {
   const p = Math.max(0, Math.min(100, progress)) / 100;
-  let hatch = '';
-  const lines = Math.round(6 + p * 16);
-  for (let i = 0; i < lines; i++) {
-    const y = 12 + i * (56 / Math.max(lines - 1, 1)) + noise(seed + i) * 1.4;
-    const x1 = 14 + noise(seed + i * 3) * 3, x2 = 14 + 92 * Math.max(0.12, p) + noise(seed + i * 7) * 2;
-    hatch += `M${x1} ${y}L${x2} ${y + 8 + noise(seed + i) * 2}`;
-    if (p > 0.45) hatch += `M${x1 + 6} ${y + 10}L${x2 - 4} ${y - 2}`;
-  }
-  return { path: FRUIT_PATH[fruit], hatch, p };
+  const poly = FRUIT_POLY[fruit];
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(0, 0, 120 * Math.max(0.08, p), 90);
+  ctx.clip();
+  hatchPolygon(ctx, poly, seed, 1.7, 0.35 + p * 0.6);
+  ctx.restore();
+  ctx.save();
+  ctx.strokeStyle = 'rgba(255,255,255,0.18)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  poly.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+  ctx.stroke();
+  ctx.restore();
 }
 
-export default function HatchMotion({ scene, progress = 0, fruit = 'domo', fps = 12, className, label }: HatchMotionProps) {
+function drawBody(ctx: CanvasRenderingContext2D, zone: HatchMotionProps['zone'], seed: number) {
+  hatchPolygon(ctx, BODY_FRONT, seed, 1.7, 0.55);
+  const bands: Record<string, [number, number]> = {
+    torso: [40, 78], core: [78, 112], pierna: [128, 200], espalda: [40, 100], brazos: [46, 96],
+  };
+  const [y0, y1] = bands[zone ?? 'torso'];
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(0, y0, ctx.canvas.width, y1 - y0);
+  ctx.clip();
+  hatchPolygon(ctx, BODY_FRONT, seed + 11, 1.25, 1);
+  ctx.restore();
+}
+
+export default function HatchMotion({
+  scene, progress = 0, fruit = 'domo', zone = 'torso', fps = 12, mode = 'trazo', className, label,
+}: HatchMotionProps) {
   const host = useRef<HTMLDivElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
   const [reduced] = useState(() => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [visible, setVisible] = useState(true);
   const [frame, setFrame] = useState(0);
   const rate = clampFps(fps);
+  const t = Math.max(0, Math.min(1, progress / 100));
 
   useEffect(() => {
     const el = host.current;
@@ -80,34 +98,38 @@ export default function HatchMotion({ scene, progress = 0, fruit = 'domo', fps =
     return () => clearInterval(id);
   }, [reduced, visible, rate]);
 
-  const seed = reduced ? 1 : frame % 3 * 97;
-  const aria = label ?? (scene === 'caida-ascenso' ? 'De la caída al ascenso' : `Fruto ${fruit}`);
+  useEffect(() => {
+    const c = canvas.current;
+    if (!c) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const w = scene === 'caida-ascenso' ? 240 : scene === 'fisico' ? 120 : 120;
+    const h = scene === 'caida-ascenso' ? 210 : scene === 'fisico' ? 210 : 90;
+    c.width = w * dpr; c.height = h * dpr;
+    c.style.width = '100%'; c.style.height = 'auto';
+    const ctx = c.getContext('2d');
+    if (!ctx) return;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = '#000';
+    ctx.fillRect(0, 0, w, h);
+    const seed = reduced ? 2 : frame * 1.7 + noise(frame) * 4;
+    if (scene === 'caida-ascenso') {
+      drawFigure(ctx, 0, reduced ? 1 : seed, 0);
+      drawFigure(ctx, reduced ? 1 : t, reduced ? 3 : seed + 5, 110);
+    } else if (scene === 'fruto') drawFruit(ctx, fruit, progress, seed);
+    else drawBody(ctx, zone, seed);
+    if (mode === 'ascii') {
+      const snap = document.createElement('canvas');
+      snap.width = c.width; snap.height = c.height;
+      snap.getContext('2d')?.drawImage(c, 0, 0);
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      paintAscii(ctx, snap, scene === 'fisico' ? 36 : 40);
+    }
+  }, [scene, progress, fruit, zone, mode, frame, reduced, t]);
 
-  if (scene === 'fruto') {
-    const { path, hatch, p } = hatchFruit(fruit, progress, seed);
-    return (
-      <div ref={host} className={className}>
-        <svg viewBox="0 0 120 80" className="h-24 w-full" fill="none" stroke="#fff" strokeLinecap="round" role="img" aria-label={aria}>
-          <path d={path} strokeOpacity=".15" strokeWidth="1.5" />
-          <path d={path} strokeWidth="1.5" pathLength={100} strokeDasharray="100" strokeDashoffset={100 - p * 100} />
-          <path d={hatch} strokeOpacity={0.18 + p * 0.55} strokeWidth=".7" />
-        </svg>
-      </div>
-    );
-  }
-
-  const cycle = frame % (FRAMES * 2);
-  const k = Math.min(cycle / (FRAMES - 1), 1);
-  const t = reduced ? 1 : (progress > 0 ? Math.max(0, Math.min(1, progress / 100)) : k * k * (3 - 2 * k));
-
+  const aria = label ?? (scene === 'caida-ascenso' ? 'De la caída al ascenso' : scene === 'fisico' ? 'Físico de hoy' : `Fruto ${fruit}`);
   return (
     <div ref={host} className={className}>
-      <svg viewBox={reduced ? '0 0 240 180' : '0 0 120 180'} className="mx-auto h-48 w-full" role="img" aria-label={aria}>
-        {reduced
-          ? <><path d={hatchFigure(0, 1)} fill="none" stroke="#fff" strokeWidth=".7" strokeLinecap="round" /><g transform="translate(120 0)"><path d={hatchFigure(1, 2)} fill="none" stroke="#fff" strokeWidth=".7" strokeLinecap="round" /></g></>
-          : <path d={hatchFigure(t, seed)} fill="none" stroke="#fff" strokeWidth=".7" strokeLinecap="round" />}
-        <path d={`M10 174H${reduced ? 230 : 110}`} stroke="#fff" strokeOpacity=".35" />
-      </svg>
+      <canvas ref={canvas} role="img" aria-label={aria} className="mx-auto block max-w-full" />
     </div>
   );
 }

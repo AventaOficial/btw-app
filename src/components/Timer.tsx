@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import Swap from './Swap';
 const PREP = 30;
 export default function Timer({ title, seconds, onDone, onClose }: { title: string; seconds: number; onDone: () => void; onClose: () => void }) {
   const [phase, setPhase] = useState<'prep' | 'run' | 'end'>('prep');
@@ -20,7 +21,7 @@ export default function Timer({ title, seconds, onDone, onClose }: { title: stri
       <div className="h-1 w-full bg-white/10"><div className="h-1 bg-white" style={{ width: `${phase === 'end' ? 100 : 100 - (left / total) * 100}%` }} /></div>
       {phase === 'end'
         ? <button className="btn" onClick={onDone}>Marcar como hecha</button>
-        : <button className="btn" onClick={next}>{phase === 'prep' ? 'Saltar preparación' : 'Saltar tiempo'}</button>}
+        : <button className="btn" onClick={next}><Swap a="Saltar preparación" b="Saltar tiempo" on={phase === 'run'} /></button>}
       <button className="ghost" onClick={onClose}>Cerrar sin marcar</button>
     </div>
   );
