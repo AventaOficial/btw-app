@@ -1,2 +1,13 @@
-node_modules
-dist
+node_modules/
+dist/
+.env*
+!.env.example
+*.keystore
+*.jks
+google-services.json
+*.zip
+*.bak
+btw-backup*.json
+.vercel/
+.DS_Store
+*.log

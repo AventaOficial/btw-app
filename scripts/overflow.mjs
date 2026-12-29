@@ -1,8 +1,8 @@
-// Requiere `npm run preview` en otra terminal y `npx playwright install chromium`
+// Lo carga verify.mjs. Requiere `npx playwright install chromium`
 import { chromium } from 'playwright';
 const b = await chromium.launch();
 const page = await b.newPage({ viewport: { width: 356, height: 850 } });
-await page.goto('http://localhost:4173');
+await page.goto(`http://localhost:4173${process.env.BASE_PATH || '/'}`);
 let bad = 0;
 for (const tab of ['Hoy', 'Salud', 'Finanzas', 'Mente', 'Frutos', 'Mentores']) {
   await page.getByRole('button', { name: tab, exact: true }).click();
