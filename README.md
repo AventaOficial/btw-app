@@ -18,6 +18,9 @@ Después del primer `npm install`, sube `package-lock.json` para builds reproduc
 - `npm run check:overflow`: levanta la vista previa y mide el desborde (requiere build).
 - `npm run verify`: build y medición.
 
+## Onboarding
+La primera visita pide 3 pasos (identidad y modo Supervivencia / 1%, meta y ¿Por qué?, 3 misiones). Se puede omitir. El estado queda en `btw.onboarding`.
+
 ## Importar datos del HTML anterior (`btw_fold6_v5`)
 1. Abre el HTML viejo en el mismo navegador donde guardaste los datos.
 2. En la consola (PC): `copy(localStorage.getItem('btw_fold6_v5'))`.

@@ -1,0 +1,10 @@
+---
+description: Invariantes de UI, motion y estado para BTW — Born To Win
+globs: ["src/**/*", "index.html", "verify*"]
+alwaysApply: true
+---
+- Estética monocromática estricta: #000000, blanco, plata, gris humo, cristal sutil. Sin neón ni fondos blancos tras el hero.
+- Viewport objetivo: Galaxy Z Fold 6 cerrado (356 px), overflow-x = 0 en todas las vistas.
+- Cero castigo / no-culpa: los bloques atrasados se reubican; el progreso de Frutos solo refleja datos registrados.
+- Motion: 12-18 fps para trazo/rotoscopia, pausa fuera de viewport y respaldo estático en prefers-reduced-motion.
+- Cambios mínimos: no modificar archivos fuera del alcance pedido ni exponer claves en cliente.
