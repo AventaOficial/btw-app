@@ -117,16 +117,17 @@ function smin(a: number, b: number, k: number) {
 }
 
 function sdf(px: number, py: number, pz: number) {
-  let d = sdEllipsoid(px, py, pz, 0.02, 1.655, 0, 0.09, 0.112, 0.084);
-  d = smin(d, sdEllipsoid(px, py, pz, 0.068, 1.658, 0, 0.058, 0.09, 0.076), 0.05);
-  d = smin(d, sdEllipsoid(px, py, pz, -0.046, 1.688, 0, 0.04, 0.026, 0.068), 0.03);
-  d = smin(d, sdCapsule(px, py, pz, -0.018, 1.652, 0, -0.142, 1.616, 0, 0.018), 0.012);
-  d = smin(d, sdSphere(px, py, pz, -0.152, 1.61, 0, 0.019), 0.01);
-  d = smin(d, sdEllipsoid(px, py, pz, -0.108, 1.576, 0, 0.028, 0.015, 0.03), 0.012);
-  d = smin(d, sdEllipsoid(px, py, pz, -0.09, 1.53, 0, 0.048, 0.032, 0.042), 0.016);
-  d = smin(d, sdEllipsoid(px, py, pz, -0.034, 1.548, 0.046, 0.05, 0.04, 0.026), 0.03);
-  d = smin(d, sdEllipsoid(px, py, pz, -0.034, 1.548, -0.046, 0.05, 0.04, 0.026), 0.03);
-  d = smin(d, sdCapsule(px, py, pz, 0.014, 1.52, 0, 0.016, 1.405, 0, 0.05), 0.04);
+  let d = sdEllipsoid(px, py, pz, 0.018, 1.656, 0, 0.092, 0.114, 0.084);
+  d = smin(d, sdEllipsoid(px, py, pz, 0.07, 1.66, 0, 0.056, 0.092, 0.076), 0.048);
+  d = smin(d, sdEllipsoid(px, py, pz, -0.05, 1.69, 0, 0.036, 0.022, 0.066), 0.026);
+  d = smin(d, sdCapsule(px, py, pz, -0.028, 1.662, 0, -0.078, 1.628, 0, 0.011), 0.01);
+  d = smin(d, sdSphere(px, py, pz, -0.084, 1.624, 0, 0.012), 0.008);
+  d = smin(d, sdEllipsoid(px, py, pz, -0.078, 1.59, 0, 0.02, 0.012, 0.024), 0.01);
+  d = smin(d, sdEllipsoid(px, py, pz, -0.074, 1.568, 0, 0.022, 0.01, 0.026), 0.01);
+  d = smin(d, sdEllipsoid(px, py, pz, -0.07, 1.532, 0, 0.04, 0.03, 0.04), 0.016);
+  d = smin(d, sdEllipsoid(px, py, pz, -0.028, 1.546, 0.046, 0.052, 0.042, 0.026), 0.028);
+  d = smin(d, sdEllipsoid(px, py, pz, -0.028, 1.546, -0.046, 0.052, 0.042, 0.026), 0.028);
+  d = smin(d, sdCapsule(px, py, pz, 0.012, 1.52, 0, 0.014, 1.405, 0, 0.05), 0.038);
 
   d = smin(d, sdCapsule(px, py, pz, 0.01, 1.36, 0, 0.012, 1.18, 0, 0.118), 0.06);
   d = smin(d, sdEllipsoid(px, py, pz, -0.07, 1.3, 0.0, 0.07, 0.09, 0.15), 0.04);
@@ -366,13 +367,13 @@ export function makeGroundScribbles() {
           float row = 0.18 + fi * 0.09;
           float wobble = (h(vec2(fi, floor(p.x * 18.0))) - 0.5) * 0.035;
           float width = mix(0.92, 0.28, fi / 7.0) * (1.0 - x * 0.18);
-          float band = 1.0 - smoothstep(0.012, 0.028, abs(y - row - wobble));
+          float band = 1.0 - smoothstep(0.014, 0.03, abs(y - row - wobble));
           float span = 1.0 - smoothstep(width, width + 0.08, x);
-          float dash = step(0.18, h(vec2(floor(p.x * 22.0 + fi), fi)));
-          ink = max(ink, band * span * dash * mix(0.95, 0.35, fi / 7.0));
+          float dash = step(0.12, h(vec2(floor(p.x * 22.0 + fi), fi)));
+          ink = max(ink, band * span * dash);
         }
-        if (ink < 0.08) discard;
-        gl_FragColor = vec4(vec3(ink), ink);
+        if (ink < 0.2) discard;
+        gl_FragColor = vec4(1.0, 1.0, 1.0, 1.0);
       }
     `,
   });

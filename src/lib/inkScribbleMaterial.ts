@@ -53,35 +53,34 @@ const FRAG_BODY = /* glsl */`
   float ndl = clamp(dot(n, keyDir), 0.0, 1.0);
   float fill = clamp(dot(n, fillDir), 0.0, 1.0);
   float back = clamp(dot(n, rimDir), 0.0, 1.0);
-  float wrap = clamp(dot(n, keyDir) * 0.5 + 0.5, 0.0, 1.0);
-  float lum = clamp(ndl * 0.78 + fill * 0.28 + wrap * 0.12 + back * 0.08, 0.0, 1.0);
+  float wrap = clamp(dot(n, keyDir) * 0.46 + 0.42, 0.0, 1.0);
+  float lum = clamp(ndl * 0.88 + fill * 0.26 + wrap * 0.1 + back * 0.07, 0.0, 1.0);
+  lum = pow(lum, 1.08);
 
-  float fres = pow(1.0 - clamp(abs(dot(n, viewDir)), 0.0, 1.0), 2.05);
-  float rim = smoothstep(0.34, 0.92, fres) * (0.55 + 0.45 * uRim);
+  float fres = pow(1.0 - clamp(abs(dot(n, viewDir)), 0.0, 1.0), 2.2);
+  float rim = smoothstep(0.4, 0.94, fres) * (0.62 + 0.38 * uRim);
 
   float tick = floor(uTime * 15.0);
   vec2 p = gl_FragCoord.xy;
-  float boil = uBoil * (inkHash(floor(p * 0.31) + tick) - 0.5);
-  p += vec2(boil * 0.7, boil * 0.28);
+  float boil = uBoil * (inkHash(floor(p * 0.22) + tick) - 0.5);
+  p += vec2(boil * 0.45, boil * 0.16);
 
-  float lineId = floor(p.y / 2.35);
-  float tilt = (inkHash(vec2(lineId, 3.7)) - 0.5) * 0.07;
-  float wobble = (inkFbm(vec2(p.x * 0.028, lineId * 0.17 + tick * 0.03)) - 0.5) * 1.35;
-  float y = p.y + p.x * tilt + wobble + boil * 0.28;
-  float gap = 2.35;
+  float gap = 3.78;
+  float lineId = floor(p.y / gap);
+  float tilt = (inkHash(vec2(lineId, 3.7)) - 0.5) * 0.045;
+  float wobble = (inkFbm(vec2(p.x * 0.022, lineId * 0.15 + tick * 0.02)) - 0.5) * 0.85;
+  float y = p.y + p.x * tilt + wobble + boil * 0.18;
   float phase = abs(fract(y / gap) - 0.5);
 
-  float dens = smoothstep(0.08, 0.74, lum);
-  float width = mix(0.05, 0.47, dens);
-  float aa = 0.045;
+  float dens = smoothstep(0.12, 0.72, lum);
+  float width = mix(0.09, 0.27, dens);
+  float aa = 0.032;
   float stroke = 1.0 - smoothstep(width, width + aa, phase);
 
-  if (lum < 0.11) stroke = 0.0;
-  else if (lum < 0.22) stroke *= smoothstep(0.11, 0.22, lum);
+  if (lum < 0.14) stroke = 0.0;
+  else if (lum < 0.26) stroke *= smoothstep(0.14, 0.26, lum);
 
   float ink = max(stroke, rim);
-  if (lum > 0.9 && dens > 0.82) ink = max(ink, stroke);
-
   gl_FragColor = vec4(vec3(ink), 1.0);
 }
 `;
@@ -108,7 +107,7 @@ export function makeInkScribbleMaterial(uniforms: InkUniforms) {
       .replace('#include <common>', `#include <common>\n${FRAG_HEAD}`)
       .replace('#include <dithering_fragment>', `${FRAG_BODY}\n#include <dithering_fragment>`);
   };
-  material.customProgramCacheKey = () => 'btw-ink-scribble-v2';
+  material.customProgramCacheKey = () => 'btw-ink-scribble-v3';
   material.needsUpdate = true;
   return material;
 }
