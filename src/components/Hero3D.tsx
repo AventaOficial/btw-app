@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { assetUrl, registerStage, setStageVisible, unregisterStage, webglAvailable, type StageHandle } from '../lib/btw3dEngine';
 import { createHatchUniforms, makeSolidHatchMaterial } from '../lib/hatchMaterial';
-import { applyRisePose, captureIdlePose, listRigBones } from '../lib/humanoidRig';
+import { applyRisePose, captureRestPose, listRigBones } from '../lib/humanoidRig';
 import { loadPose } from '../lib/poses';
 
 type Props = {
@@ -46,16 +46,21 @@ export default function Hero3D({ progress, ascii, pulse, preview }: Props) {
     rim.position.set(-0.4, 2.4, -1.8);
     scene.add(key, fill, rim, new THREE.AmbientLight(0xffffff, 0.12));
 
-    const shadow = new THREE.Mesh(
-      new THREE.CircleGeometry(0.55, 32),
-      new THREE.MeshBasicMaterial({ color: 0x1a1a1c, transparent: true, opacity: 0.9 }),
-    );
-    shadow.rotation.x = -Math.PI / 2;
-    shadow.position.y = 0.002;
+    const shadow = new THREE.Group();
+    const hatchMat = new THREE.LineBasicMaterial({ color: 0xb8b8bc, transparent: true, opacity: 0.55 });
+    for (let i = 0; i < 7; i++) {
+      const w = 0.42 - i * 0.035;
+      const y = 0.004;
+      const z = -0.08 + i * 0.028;
+      const geo = new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(-w, y, z),
+        new THREE.Vector3(w, y, z + 0.01),
+      ]);
+      shadow.add(new THREE.Line(geo, hatchMat));
+    }
     scene.add(shadow);
 
     let root: THREE.Object3D | null = null;
-    let mixer: THREE.AnimationMixer | null = null;
     let pulseT = -1;
     let pulseFrom = 0;
     let seenPulse = 0;
@@ -69,17 +74,13 @@ export default function Hero3D({ progress, ascii, pulse, preview }: Props) {
       root.traverse(obj => {
         const mesh = obj as THREE.SkinnedMesh;
         if (mesh.isMesh) {
-          if (mesh.name === 'Beta_Joints') mesh.visible = false;
-          else {
-            mesh.material = material;
-            mesh.frustumCulled = false;
-          }
+          mesh.visible = true;
+          mesh.material = material;
+          mesh.frustumCulled = false;
         }
       });
       scene.add(root);
-      mixer = new THREE.AnimationMixer(root);
-      const idle = gltf.animations.find(a => a.name === 'idle');
-      captureIdlePose(root, mixer, idle);
+      captureRestPose(root);
       const bones = listRigBones(root);
       if (!bones.includes('mixamorigHips') || !bones.includes('mixamorigHead')) {
         console.warn('Rig incompleto', bones);
@@ -96,6 +97,7 @@ export default function Hero3D({ progress, ascii, pulse, preview }: Props) {
       update: (_dt, time) => {
         const state = live.current;
         stage!.ascii = state.ascii;
+        shadow.visible = !state.ascii;
         uniforms.uTime.value = time;
         uniforms.uBoil.value = reduced ? 0 : 1;
         const mission = clamp01(state.progress / 100);
@@ -104,20 +106,19 @@ export default function Hero3D({ progress, ascii, pulse, preview }: Props) {
         if (state.pulse !== seenPulse) {
           seenPulse = state.pulse;
           if (state.pulse > 0) {
-            pulseT = 0;
+            pulseT = time;
             pulseFrom = mission;
           }
         }
         if (pulseT >= 0) {
-          pulseT += _dt;
-          const t = Math.min(1, pulseT / 3.2);
+          const t = Math.min(1, (time - pulseT) / 3.2);
           if (reduced) pose = t < 0.5 ? 1 : pulseFrom;
           else if (t < 0.5) pose = t / 0.5;
           else pose = 1 - ((t - 0.5) / 0.5) * (1 - pulseFrom);
           const dolly = reduced ? 0 : Math.sin(Math.min(1, t) * Math.PI) * 0.28;
           camera.position.set(3.35, 1.18, 3.05 - dolly);
           uniforms.uRim.value = 0.55 + Math.sin(t * Math.PI) * 0.7;
-          if (pulseT >= 3.2) {
+          if (t >= 1) {
             pulseT = -1;
             camera.position.set(3.35, 1.18, 3.05);
             uniforms.uRim.value = 0.7;
@@ -128,12 +129,16 @@ export default function Hero3D({ progress, ascii, pulse, preview }: Props) {
         }
         camera.lookAt(0, 0.92, 0);
         if (root) applyRisePose(root, pose, time, !reduced);
+        el.dataset.pose = pose.toFixed(3);
       },
       dispose: () => {
         disposed = true;
         material.dispose();
-        shadow.geometry.dispose();
-        (shadow.material as THREE.Material).dispose();
+        hatchMat.dispose();
+        shadow.traverse(obj => {
+          const line = obj as THREE.Line;
+          if (line.geometry) line.geometry.dispose();
+        });
       },
     });
 
