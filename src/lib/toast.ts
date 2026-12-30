@@ -7,7 +7,7 @@ const emit = () => subs.forEach(fn => fn());
 
 export function pushToast(text: string, undo?: () => void) {
   const id = Date.now();
-  items = [{ id, text, undo }, ...items].slice(0, 3);
+  items = [{ id, text, undo }, ...items].slice(0, 2);
   emit();
   window.setTimeout(() => { items = items.filter(t => t.id !== id); emit(); }, 4200);
 }

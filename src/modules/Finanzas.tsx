@@ -18,10 +18,11 @@ function spark(values: number[]) {
 
 export default function Finanzas() {
   const [txs, setTxs] = usePersist<Tx[]>('btw.txs', []);
-  const [opening] = usePersist('btw.opening', 0);
+  const [opening, setOpening] = usePersist('btw.opening', 0);
   const [wallet, setWallet] = useState<(typeof WALLETS)[number]>('todas'), [range, setRange] = useState<keyof typeof RANGES>('1M');
   const [f, setF] = useState({ concept: '', amount: '', type: 'inc' as Tx['type'], wallet: 'personal' as Wallet, category: CATS[0] });
   const [shake, setShake] = useState(false);
+  const [openDraft, setOpenDraft] = useState(String(opening || ''));
   const mine = txs.filter(t => wallet === 'todas' || t.wallet === wallet);
   const shown = mine.filter(t => t.date >= day(-RANGES[range]));
   const inc = shown.filter(t => t.type === 'inc'), exp = shown.filter(t => t.type === 'exp');
@@ -37,7 +38,7 @@ export default function Finanzas() {
   return <section className="stagger space-y-3">
     <p className="label">Finanzas</p>
     <h1 className="display text-3xl font-semibold">Flujo</h1>
-    <div className="flex flex-wrap gap-1.5">{WALLETS.map(w => <button key={w} className={`${w === wallet ? 'btn' : 'ghost'} capitalize`} onClick={() => setWallet(w)}>{w}</button>)}</div>
+    <div className="chips">{WALLETS.map(w => <button key={w} className={`${w === wallet ? 'btn' : 'ghost'} capitalize`} onClick={() => setWallet(w)}>{w}</button>)}</div>
     <div className="flex gap-1">{(Object.keys(RANGES) as (keyof typeof RANGES)[]).map(r => <button key={r} className={`${r === range ? 'ghost bg-white/15' : 'ghost'} min-w-0 flex-1 !px-1`} onClick={() => setRange(r)}>{r}</button>)}</div>
     <div className="card tilt">
       <p className="label">Balance</p>
@@ -48,13 +49,44 @@ export default function Finanzas() {
         <path className="draw" d={line.d} fill="none" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" pathLength={100} />
         <circle className="glow-node" cx={line.x} cy={line.y} r="2.4" fill="#fff" />
       </svg>
-      <p className="text-xs text-white/55">Ingresos {money(sum(inc))} · gastos {money(total)}</p>
+      <div className="bento mt-3">
+        <div><p className="label">Ingresos</p><p className="text-sm">{money(sum(inc))}</p></div>
+        <div><p className="label">Gastos</p><p className="text-sm">{money(total)}</p></div>
+      </div>
     </div>
+    <form className="card space-y-2" onSubmit={e => {
+      e.preventDefault();
+      const n = Number(openDraft);
+      if (!Number.isFinite(n)) return;
+      const prev = opening;
+      setOpening(n);
+      pushToast('Saldo inicial guardado', () => { setOpening(prev); setOpenDraft(String(prev || '')); });
+    }}>
+      <p className="label">Saldo inicial</p>
+      <input className="field" type="number" step="0.01" placeholder="0.00" aria-label="Saldo inicial" value={openDraft} onChange={e => setOpenDraft(e.target.value)} />
+      <button className="ghost w-full">Guardar saldo inicial</button>
+    </form>
     <div className="card text-sm"><h2 className="font-semibold">Fuentes de ingresos</h2>{inc.length ? [...new Set(inc.map(t => t.concept))].map(c => <p key={c} className="flex justify-between gap-2"><span>{c}</span><span className="mono">{money(sum(inc.filter(t => t.concept === c)))}</span></p>) : <p className="text-xs text-white/50">Sin ingresos en este rango.</p>}</div>
     <div className="card text-sm"><h2 className="font-semibold">Gastos</h2>
       <svg viewBox="0 0 36 36" className="mx-auto my-2 h-28 -rotate-90" aria-hidden="true"><circle cx="18" cy="18" r="14" fill="none" stroke="#fff" strokeOpacity=".1" strokeWidth="5" />
         {total > 0 && CATS.map((c, i) => { const pct = sum(exp.filter(t => t.category === c)) / total * 100, offset = -used; used += pct; return <circle key={c} cx="18" cy="18" r="14" fill="none" stroke={SHADE[i]} strokeWidth="5" pathLength={100} strokeDasharray={`${pct} ${100 - pct}`} strokeDashoffset={offset} />; })}</svg>
       {CATS.map((c, i) => { const l = exp.filter(t => t.category === c); return <details key={c} className="py-1"><summary className="hit"><span style={{ color: SHADE[i] }}>■</span> {c}: {money(sum(l))}</summary>{l.map(t => <p key={t.id} className="flex justify-between gap-2 text-xs"><span>{t.concept}</span><span>{money(t.amount)}</span></p>)}</details>; })}
+    </div>
+    <div className="card space-y-2 text-sm">
+      <h2 className="font-semibold">Movimientos</h2>
+      {!shown.length && <p className="text-xs text-white/50">Sin movimientos en este rango.</p>}
+      {shown.map(t => <div key={t.id} className="flex items-center justify-between gap-2">
+        <div className="min-w-0">
+          <p className="truncate">{t.concept}</p>
+          <p className="text-[11px] text-white/45">{t.date} · {t.wallet} · {t.type === 'inc' ? 'Ingreso' : 'Gasto'}</p>
+        </div>
+        <span className="mono shrink-0 text-xs">{t.type === 'inc' ? '+' : '−'}{money(t.amount)}</span>
+        <button className="ghost !min-h-[36px] px-3 text-[11px]" onClick={() => {
+          const prev = txs;
+          setTxs(txs.filter(x => x.id !== t.id));
+          pushToast('Movimiento eliminado', () => setTxs(prev));
+        }}>Quitar</button>
+      </div>)}
     </div>
     <form className={`card space-y-2 ${shake ? 'shake' : ''}`} onSubmit={e => {
       e.preventDefault();

@@ -9,6 +9,8 @@ export type Habit = { id: string; name: string; dates: string[] };
 export type Wallet = 'personal' | 'trabajo' | 'negocios';
 export type Tx = { id: number; date: string; wallet: Wallet; type: 'inc' | 'exp'; concept: string; category: string; amount: number };
 export type Health = typeof EMPTY_HEALTH;
+export type Meal = { id: number; date: string; name: string; kcal: number; prot: number };
+export type Workout = { date: string; acc: number; since: number };
 export type Block = { id: number; date: string; time: string; title: string; min: number; done: boolean };
 export type Fail = { date: string; note: string };
 export type Mentor = { id: string; title: string };
@@ -74,6 +76,7 @@ export const SEED: Mission[] = [
 export const day = (offset = 0) => { const d = new Date(); d.setDate(d.getDate() + offset); return d.toLocaleDateString('en-CA'); };
 export const HABITS: Habit[] = ['Beber agua', 'Diario', 'Ejercicio', 'Leer'].map(name => ({ id: name, name, dates: [] }));
 export const EMPTY_HEALTH = { date: '', kcal: 0, prot: 0, water: 0, sets: 0, lastSets: 0, lastDate: '' };
+export const EMPTY_WORKOUT: Workout = { date: '', acc: 0, since: 0 };
 export const NODES: NodeCard[] = [
   { id: 'btw', title: 'Born To Win', summary: 'Sistema operativo personal de mentalidad, salud, finanzas y ejecución.', notes: '', comments: '', ideas: ['Unificar Hoy y Desarrollo'], discarded: [], roadmap: ['MVP V1.0', 'BTW Plus'], updates: ['Base monocromática'] },
   { id: 'domo', title: 'Domo $90k', summary: 'Meta de capital y estructura.', notes: '', comments: '', ideas: [], discarded: [], roadmap: ['Medir saldo real'], updates: [] },
@@ -93,7 +96,7 @@ export const KEYS = {
   missions: 'btw.missions', health: 'btw.health', habits: 'btw.habits', txs: 'btw.txs', opening: 'btw.opening',
   fruits: 'btw.fruits', decisions: 'btw.decisions', mentors: 'btw.mentors', agenda: 'btw.agenda', fails: 'btw.fails',
   profile: 'btw.profile', onboarding: 'btw.onboarding', mode: 'btw.mode', backups: 'btw.backups', legacy: 'btw.legacy',
-  nodes: 'btw.nodes',
+  nodes: 'btw.nodes', meals: 'btw.meals', missionDay: 'btw.missionDay', workout: 'btw.workout',
 } as const;
 
 export function snapshotBackup(reason: string) {
@@ -114,4 +117,45 @@ export function fruitProgress(id: string, fruits: Record<string, number>, missio
   const linked = missions.filter(m => m.fruit === id);
   if (!linked.length) return null;
   return Math.round((linked.filter(m => m.done).length / linked.length) * 100);
+}
+
+export function rollMissionDay(missions: Mission[], setMissions: (next: Mission[] | ((prev: Mission[]) => Mission[])) => void) {
+  const today = day();
+  const last = readStore(KEYS.missionDay, '');
+  if (last && last !== today) setMissions(list => list.map(m => ({ ...m, done: false })));
+  if (last !== today) writeStore(KEYS.missionDay, today);
+  return missions;
+}
+
+export function downloadBackup() {
+  const keys = Object.values(KEYS).filter(k => k !== KEYS.backups);
+  const data: Record<string, unknown> = { exportedAt: new Date().toISOString() };
+  for (const k of keys) {
+    const raw = localStorage.getItem(k);
+    if (raw != null) try { data[k] = JSON.parse(raw); } catch { data[k] = raw; }
+  }
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `btw-respaldo-${day()}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+export function restoreBackup(raw: string): boolean {
+  try {
+    const data = JSON.parse(raw) as Record<string, unknown>;
+    if (!data || typeof data !== 'object') return false;
+    const keys = Object.values(KEYS).filter(k => k !== KEYS.backups);
+    let wrote = false;
+    for (const k of keys) {
+      if (!(k in data)) continue;
+      localStorage.setItem(k, JSON.stringify(data[k]));
+      wrote = true;
+    }
+    if (!wrote) return false;
+    invalidateStore();
+    return true;
+  } catch { return false; }
 }
