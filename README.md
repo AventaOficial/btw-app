@@ -16,6 +16,7 @@ Después del primer `npm install`, sube `package-lock.json` para builds reproduc
 - `npm run build`: revisa tipos y genera `dist/`.
 - `npm run preview`: sirve `dist/` en el puerto 4173.
 - `npm run check:overflow`: levanta la vista previa y mide el desborde (requiere build).
+- `npm run check:e2e`: recorre los flujos contra `vite preview` en 356, 390 y 1280 px.
 - `npm run verify`: build y medición.
 
 ## Onboarding

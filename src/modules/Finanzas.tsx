@@ -81,7 +81,7 @@ export default function Finanzas() {
           <p className="text-[11px] text-white/45">{t.date} · {t.wallet} · {t.type === 'inc' ? 'Ingreso' : 'Gasto'}</p>
         </div>
         <span className="mono shrink-0 text-xs">{t.type === 'inc' ? '+' : '−'}{money(t.amount)}</span>
-        <button className="ghost !min-h-[36px] px-3 text-[11px]" onClick={() => {
+        <button className="ghost !min-h-[40px] px-3 text-[11px]" onClick={() => {
           const prev = txs;
           setTxs(txs.filter(x => x.id !== t.id));
           pushToast('Movimiento eliminado', () => setTxs(prev));

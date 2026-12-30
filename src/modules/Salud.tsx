@@ -74,7 +74,7 @@ export default function Salud() {
       {todayMeals.map(m => <div key={m.id} className="flex items-center justify-between gap-2 text-sm">
         <span className="min-w-0 truncate">{m.name}</span>
         <span className="mono shrink-0 text-xs text-white/55">{m.kcal} kcal · {m.prot} g</span>
-        <button type="button" className="ghost !min-h-[36px] px-3 text-[11px]" onClick={() => {
+        <button type="button" className="ghost !min-h-[40px] px-3 text-[11px]" onClick={() => {
           const prevMeals = meals, prevH = today;
           setMeals(meals.filter(x => x.id !== m.id));
           add({ kcal: Math.max(0, today.kcal - m.kcal), prot: Math.max(0, today.prot - m.prot) });

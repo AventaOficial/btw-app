@@ -43,9 +43,9 @@ export default function Resumen({ onReset, onTab }: { onReset: () => void; onTab
     </form>
     <div className="card space-y-2 text-sm">
       <h2 className="font-semibold">Resumen del día</h2>
-      <button className="block w-full text-left" onClick={() => onTab('Finanzas')}>Economía: {money(balance)}</button>
-      <button className="block w-full text-left" onClick={() => onTab('Salud')}>Salud: {h.kcal} kcal, {h.prot} g proteína, {h.water} L</button>
-      <button className="block w-full text-left" onClick={() => onTab('Mente')}>Objetivos: {fruitLine}</button>
+      <button className="block min-h-[44px] w-full text-left" onClick={() => onTab('Finanzas')}>Economía: {money(balance)}</button>
+      <button className="block min-h-[44px] w-full text-left" onClick={() => onTab('Salud')}>Salud: {h.kcal} kcal, {h.prot} g proteína, {h.water} L</button>
+      <button className="block min-h-[44px] w-full text-left" onClick={() => onTab('Mente')}>Objetivos: {fruitLine}</button>
       <Matrix dates={habits.flatMap(x => x.dates)} />
     </div>
     <div className="card space-y-2">

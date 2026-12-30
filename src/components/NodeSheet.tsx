@@ -24,7 +24,7 @@ export default function NodeSheet({ node, onClose, onSave }: { node: NodeCard; o
         {!items.length && <p className="text-xs text-white/45">Nada aquí todavía.</p>}
         {items.map(x => <div key={x} className="card mb-2 flex items-start justify-between gap-2 text-sm">
           <p className={`min-w-0 ${tab === 'Descartes' ? 'line-through text-white/50' : ''}`}>{tab === 'Roadmap' ? `→ ${x}` : x}</p>
-          <button className="ghost !min-h-[36px] shrink-0 px-3 text-[11px]" onClick={() => onSave({ ...node, [key]: items.filter(i => i !== x) })}>Quitar</button>
+          <button className="ghost !min-h-[40px] shrink-0 px-3 text-[11px]" onClick={() => onSave({ ...node, [key]: items.filter(i => i !== x) })}>Quitar</button>
         </div>)}
         <form className="mt-2 flex gap-2" onSubmit={e => {
           e.preventDefault();
