@@ -31,10 +31,10 @@ export default function Onboarding({ onDone }: { onDone: () => void }) {
   };
 
   return (
-    <div className="fixed inset-0 z-40 overflow-y-auto bg-black px-3.5 pb-8 pt-[max(1.25rem,env(safe-area-inset-top))]" role="dialog" aria-modal="true" aria-labelledby="ob-title">
+    <div className="fixed inset-0 z-40 overflow-y-auto px-3.5 pb-8 pt-[max(1.25rem,env(safe-area-inset-top))]" role="dialog" aria-modal="true" aria-labelledby="ob-title">
       <div className="mx-auto max-w-md space-y-3">
-        <p className="text-[10px] uppercase tracking-[0.2em] text-white/45">BTW · {step + 1}/3</p>
-        <h1 id="ob-title" className="text-xl font-bold">Born To Win</h1>
+        <p className="label">BTW · {step + 1}/3</p>
+        <h1 id="ob-title" className="display text-3xl font-semibold">Born To Win</h1>
         <p className="text-xs text-white/50">{STEPS[step]}</p>
 
         {step === 0 && <div className="card space-y-3">

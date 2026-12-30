@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { MotionConfig, motion } from 'motion/react';
+import { Brain, HeartPulse, Sun, Wallet } from 'lucide-react';
 import Hoy from './modules/Hoy';
 import Salud from './modules/Salud';
 import Finanzas from './modules/Finanzas';
@@ -7,10 +9,15 @@ import Mente from './modules/Mente';
 import Onboarding from './components/Onboarding';
 import ToastHost from './components/ToastHost';
 import CommandMenu from './components/CommandMenu';
-import { EMPTY_HEALTH, EMPTY_ONBOARDING, SEED, day, usePersist, type Health, type Mission, type Onboarding as OnboardingState } from './store';
+import { EMPTY_ONBOARDING, KEYS, SEED, day, readStore, rollMissionDay, usePersist, type Mission, type Onboarding as OnboardingState } from './store';
 import { pushToast } from './lib/toast';
 
-const TABS = ['Hoy', 'Salud', 'Finanzas', 'Mente'] as const;
+const TABS = [
+  { id: 'Hoy', icon: Sun },
+  { id: 'Salud', icon: HeartPulse },
+  { id: 'Finanzas', icon: Wallet },
+  { id: 'Mente', icon: Brain },
+] as const;
 
 function needsOnboarding() {
   try {
@@ -21,9 +28,8 @@ function needsOnboarding() {
 }
 
 export default function App() {
-  const [tab, setTab] = useState<(typeof TABS)[number]>('Hoy');
+  const [tab, setTab] = useState<(typeof TABS)[number]['id']>('Hoy');
   const [missions, setMissions] = usePersist<Mission[]>('btw.missions', SEED);
-  const [health, setHealth] = usePersist<Health>('btw.health', EMPTY_HEALTH);
   const [onboarding, setOnboarding] = usePersist<OnboardingState>('btw.onboarding', EMPTY_ONBOARDING);
   const [gate, setGate] = useState(needsOnboarding);
 
@@ -33,36 +39,60 @@ export default function App() {
     }
   }, [gate, onboarding.done, setOnboarding]);
 
-  const go = (t: (typeof TABS)[number]) => {
-    const run = () => setTab(t);
-    const doc = document as Document & { startViewTransition?: (cb: () => void) => void };
-    if (doc.startViewTransition) doc.startViewTransition(run);
-    else run();
+  useEffect(() => {
+    if (gate) return;
+    const last = readStore(KEYS.missionDay, '');
+    const today = day();
+    if (last && last !== today && missions.some(m => m.done)) pushToast('Nuevo día: misiones listas');
+    rollMissionDay(missions, setMissions);
+  }, [gate, missions, setMissions]);
+
+  const go = (t: (typeof TABS)[number]['id']) => {
+    setTab(t);
+    window.scrollTo(0, 0);
   };
 
   return (
-    <div className="app-shell mx-auto min-h-dvh max-w-md px-3.5">
-      {gate ? <Onboarding onDone={() => setGate(false)} /> : <>
-        <div key={tab} className="stagger">
-          {tab === 'Hoy' && <Hoy missions={missions} setMissions={setMissions} onTab={go} />}
-          {tab === 'Salud' && <Salud />}
-          {tab === 'Finanzas' && <Finanzas />}
-          {tab === 'Mente' && <Mente addMission={m => setMissions(l => [...l, m])} />}
-        </div>
-        {createPortal(<>
-          <CommandMenu actions={[
-            { id: 'mision', label: 'Misión', hint: 'Hoy', run: () => { setMissions(l => [...l, { id: Date.now(), easy: 'Acción de 2 min', full: 'Bloque de 20 min', easySec: 120, fullSec: 1200, why: 'Bajar la fricción.', done: false }]); go('Hoy'); pushToast('Misión añadida'); } },
-            { id: 'entreno', label: 'Entreno', hint: 'Salud', run: () => go('Salud') },
-            { id: 'comida', label: 'Comida', hint: 'Salud', run: () => { const today = health.date === day() ? health : { ...EMPTY_HEALTH, date: day() }; setHealth({ ...today, kcal: today.kcal + 540, prot: today.prot + 42 }); go('Salud'); pushToast('Comida registrada'); } },
-            { id: 'gasto', label: 'Gasto', hint: 'Finanzas', run: () => go('Finanzas') },
-            { id: 'nodo', label: 'Nodo', hint: 'Mente', run: () => go('Mente') },
-          ]} />
-          <ToastHost />
-          <nav className="tabbar">
-            {TABS.map(t => <button key={t} onClick={() => go(t)} className={`min-h-[56px] min-w-0 flex-1 text-xs ${t === tab ? 'shimmer font-semibold' : 'text-white/45'}`}>{t}</button>)}
-          </nav>
-        </>, document.body)}
-      </>}
-    </div>
+    <MotionConfig reducedMotion="user" transition={{ type: 'spring', stiffness: 380, damping: 32 }}>
+      <div className="aurora" aria-hidden="true" />
+      <div className="app-shell mx-auto min-h-dvh max-w-md px-3.5">
+        {gate ? <Onboarding onDone={() => setGate(false)} /> : <>
+          <motion.div
+            key={tab}
+            className="stagger"
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+          >
+            {tab === 'Hoy' && <Hoy missions={missions} setMissions={setMissions} onTab={go} />}
+            {tab === 'Salud' && <Salud />}
+            {tab === 'Finanzas' && <Finanzas />}
+            {tab === 'Mente' && <Mente addMission={m => setMissions(l => [...l, m])} />}
+          </motion.div>
+          {createPortal(<>
+            <CommandMenu actions={[
+              { id: 'mision', label: 'Misión', hint: 'Hoy', run: () => { go('Hoy'); pushToast('Añade la misión en Hoy'); } },
+              { id: 'entreno', label: 'Entreno', hint: 'Salud', run: () => go('Salud') },
+              { id: 'comida', label: 'Comida', hint: 'Salud', run: () => go('Salud') },
+              { id: 'gasto', label: 'Gasto', hint: 'Finanzas', run: () => go('Finanzas') },
+              { id: 'nodo', label: 'Nodo', hint: 'Mente', run: () => go('Mente') },
+            ]} />
+            <ToastHost />
+            <nav className="tabbar" aria-label="Principal">
+              {TABS.map(({ id, icon: Icon }) => (
+                <button
+                  key={id}
+                  onClick={() => go(id)}
+                  className={`flex min-h-[52px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-[10px] ${id === tab ? 'font-semibold text-white' : 'text-white/45'}`}
+                >
+                  {id === tab && <motion.span layoutId="tab-pill" className="tab-pill" />}
+                  <Icon size={16} strokeWidth={1.8} aria-hidden="true" />
+                  {id}
+                </button>
+              ))}
+            </nav>
+          </>, document.body)}
+        </>}
+      </div>
+    </MotionConfig>
   );
 }

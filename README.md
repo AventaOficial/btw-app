@@ -1,5 +1,5 @@
 # BTW — Born To Win
-PWA en Vite, React, TypeScript y Tailwind. Objetivo: Galaxy Z Fold 6 cerrado (356 px).
+PWA en Vite, React, TypeScript y Tailwind. Objetivo: Galaxy Z Fold 6 cerrado (356 px). Interfaz glass monocromática, navegación flotante y Motion.
 
 ## Instalar
 Node 20+.
@@ -16,6 +16,7 @@ Después del primer `npm install`, sube `package-lock.json` para builds reproduc
 - `npm run build`: revisa tipos y genera `dist/`.
 - `npm run preview`: sirve `dist/` en el puerto 4173.
 - `npm run check:overflow`: levanta la vista previa y mide el desborde (requiere build).
+- `npm run check:e2e`: recorre los flujos contra `vite preview` en 356, 390 y 1280 px.
 - `npm run verify`: build y medición.
 
 ## Onboarding
@@ -57,7 +58,10 @@ El sitio publicado es público y el código incluye metas y cifras de ejemplo (D
 Lo que registras se queda en tu navegador. No subas respaldos ni claves.
 
 ## Modelo 3D del hero
-El humanoide articulado de Hoy usa `Xbot.glb` de los ejemplos de Three.js (licencia MIT), empaquetado en `public/models/humanoid.glb`. Crédito: Three.js authors / mrdoob.
+Hoy usa un atleta articulado esculpido en la app, con shader de tinta blanca. El respaldo sin WebGL usa `public/poses/caida.png` y `ascenso.png`.
+
+## Persistencia
+Todo vive en `localStorage`. En Hoy, **Respaldo** descarga o restaura un JSON. Las misiones se desmarcan al cambiar de día, sin borrar el historial de salud, agenda ni finanzas.
 
 ## Pendiente / Plus
 Foto a escultura o trazo con IA, animaciones 3D de ejercicios y notificaciones nativas.

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import Matrix from './Matrix';
 import { migrate } from '../migrate';
 import {
-  EMPTY_FRUITS, EMPTY_HEALTH, EMPTY_PROFILE, HABITS, SEED, day, fruitProgress, money, snapshotBackup, usePersist,
+  EMPTY_FRUITS, EMPTY_HEALTH, EMPTY_PROFILE, HABITS, SEED, day, downloadBackup, fruitProgress, money, restoreBackup, snapshotBackup, usePersist,
   type Fail, type Health, type Habit, type Mission, type Profile, type Tx,
 } from '../store';
 
@@ -15,7 +15,7 @@ export default function Resumen({ onReset, onTab }: { onReset: () => void; onTab
   const [missions] = usePersist<Mission[]>('btw.missions', SEED);
   const [profile] = usePersist<Profile>('btw.profile', EMPTY_PROFILE);
   const [fails, setFails] = usePersist<Fail[]>('btw.fails', []);
-  const [note, setNote] = useState(''), [old, setOld] = useState(''), [msg, setMsg] = useState('');
+  const [note, setNote] = useState(''), [old, setOld] = useState(''), [msg, setMsg] = useState(''), [pack, setPack] = useState('');
   const h = health.date === day() ? health : EMPTY_HEALTH;
   const balance = txs.reduce((a, t) => a + (t.type === 'inc' ? t.amount : -t.amount), opening);
   const fruitLine = (['domo', 'moto', 'casa', 'familia'] as const)
@@ -43,10 +43,20 @@ export default function Resumen({ onReset, onTab }: { onReset: () => void; onTab
     </form>
     <div className="card space-y-2 text-sm">
       <h2 className="font-semibold">Resumen del día</h2>
-      <button className="block w-full text-left" onClick={() => onTab('Finanzas')}>Economía: {money(balance)}</button>
-      <button className="block w-full text-left" onClick={() => onTab('Salud')}>Salud: {h.kcal} kcal, {h.prot} g proteína, {h.water} L</button>
-      <button className="block w-full text-left" onClick={() => onTab('Mente')}>Objetivos: {fruitLine}</button>
+      <button className="block min-h-[44px] w-full text-left" onClick={() => onTab('Finanzas')}>Economía: {money(balance)}</button>
+      <button className="block min-h-[44px] w-full text-left" onClick={() => onTab('Salud')}>Salud: {h.kcal} kcal, {h.prot} g proteína, {h.water} L</button>
+      <button className="block min-h-[44px] w-full text-left" onClick={() => onTab('Mente')}>Objetivos: {fruitLine}</button>
       <Matrix dates={habits.flatMap(x => x.dates)} />
+    </div>
+    <div className="card space-y-2">
+      <h2 className="font-semibold">Respaldo</h2>
+      <p className="text-xs text-white/50">Descarga o restaura el estado local. No incluye claves porque la app no usa ninguna.</p>
+      <button className="ghost w-full" onClick={() => { snapshotBackup('exportar'); downloadBackup(); }}>Descargar respaldo</button>
+      <textarea className="field" aria-label="JSON de respaldo" placeholder="Pega un respaldo JSON de BTW" value={pack} onChange={e => setPack(e.target.value)} />
+      <button className="ghost w-full" onClick={() => {
+        snapshotBackup('antes-de-restaurar');
+        restoreBackup(pack) ? location.reload() : setMsg('Ese texto no es un respaldo válido.');
+      }}>Restaurar respaldo</button>
     </div>
     <details className="card"><summary className="text-sm">Importar datos del HTML anterior</summary>
       <textarea className="field my-2" aria-label="JSON anterior" placeholder="Pega el valor de btw_fold6_v5" value={old} onChange={e => setOld(e.target.value)} />
