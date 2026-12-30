@@ -1,58 +1,40 @@
 import * as THREE from 'three';
-
-export const BONE = {
-  hips: 'mixamorigHips',
-  spine: 'mixamorigSpine',
-  spine1: 'mixamorigSpine1',
-  spine2: 'mixamorigSpine2',
-  neck: 'mixamorigNeck',
-  head: 'mixamorigHead',
-  lShoulder: 'mixamorigLeftShoulder',
-  lArm: 'mixamorigLeftArm',
-  lFore: 'mixamorigLeftForeArm',
-  rShoulder: 'mixamorigRightShoulder',
-  rArm: 'mixamorigRightArm',
-  rFore: 'mixamorigRightForeArm',
-  lUpLeg: 'mixamorigLeftUpLeg',
-  lLeg: 'mixamorigLeftLeg',
-  rUpLeg: 'mixamorigRightUpLeg',
-  rLeg: 'mixamorigRightLeg',
-} as const;
+import { ATHLETE_BONE as BONE } from './athleteBody';
 
 type Offset = { x?: number; y?: number; z?: number };
 
-/** Caída: slump de pie, ~34° de columna, mirada al suelo, brazos abajo. */
+/** Caída: slump de pie, ~32° de columna, cabeza hundida, puños abajo. */
 const FALL: Record<string, Offset> = {
-  [BONE.hips]: { x: 0.05 },
-  [BONE.spine]: { x: 0.18 },
-  [BONE.spine1]: { x: 0.2 },
-  [BONE.spine2]: { x: 0.16 },
-  [BONE.neck]: { x: 0.34 },
-  [BONE.head]: { x: 0.4 },
-  [BONE.lShoulder]: { x: 0.08, z: -0.06 },
-  [BONE.rShoulder]: { x: 0.08, z: 0.06 },
-  [BONE.lArm]: { x: -0.16, z: -1.3 },
-  [BONE.rArm]: { x: -0.16, z: 1.3 },
-  [BONE.lFore]: { y: -0.21 },
-  [BONE.rFore]: { y: 0.21 },
-  [BONE.lLeg]: { x: -0.12 },
-  [BONE.rLeg]: { x: -0.12 },
+  [BONE.hips]: { z: 0.06 },
+  [BONE.spine]: { z: 0.16 },
+  [BONE.spine1]: { z: 0.18 },
+  [BONE.spine2]: { z: 0.14 },
+  [BONE.neck]: { z: 0.42 },
+  [BONE.head]: { z: 0.5 },
+  [BONE.lShoulder]: { z: 0.1, x: 0.04 },
+  [BONE.rShoulder]: { z: 0.1, x: -0.04 },
+  [BONE.lArm]: { z: 0.12, x: 0.04 },
+  [BONE.rArm]: { z: 0.12, x: -0.04 },
+  [BONE.lFore]: { z: 0.08 },
+  [BONE.rFore]: { z: 0.08 },
 };
 
-/** Ascenso: erguido, pecho abierto, cabeza al frente, brazos a los lados. */
+/** Ascenso: erguido, pecho abierto, mentón al cielo (~36°), puños junto a los muslos. */
 const RISE: Record<string, Offset> = {
-  [BONE.spine]: { x: -0.03 },
-  [BONE.spine1]: { x: -0.04 },
-  [BONE.spine2]: { x: -0.045 },
-  [BONE.neck]: { x: -0.08 },
-  [BONE.head]: { x: -0.1 },
-  [BONE.lShoulder]: { z: 0.05, y: -0.04 },
-  [BONE.rShoulder]: { z: -0.05, y: 0.04 },
-  [BONE.lArm]: { z: -1.32 },
-  [BONE.rArm]: { z: 1.32 },
+  [BONE.spine]: { z: -0.04 },
+  [BONE.spine1]: { z: -0.05 },
+  [BONE.spine2]: { z: -0.06 },
+  [BONE.neck]: { z: -0.32 },
+  [BONE.head]: { z: -0.4 },
+  [BONE.lShoulder]: { z: -0.04, x: -0.03 },
+  [BONE.rShoulder]: { z: -0.04, x: 0.03 },
+  [BONE.lArm]: { z: -0.06, x: 0.02 },
+  [BONE.rArm]: { z: -0.06, x: -0.02 },
+  [BONE.lFore]: { z: 0.04 },
+  [BONE.rFore]: { z: 0.04 },
 };
 
-const LEGS = new Set<string>([BONE.hips, BONE.lUpLeg, BONE.rUpLeg, BONE.lLeg, BONE.rLeg]);
+const LEGS = new Set<string>([BONE.hips, BONE.lUpLeg, BONE.rUpLeg, BONE.lLeg, BONE.rLeg, BONE.lFoot, BONE.rFoot]);
 const HEAD = new Set<string>([BONE.neck, BONE.head]);
 
 const rest = new Map<string, THREE.Quaternion>();
@@ -99,7 +81,7 @@ export function applyRisePose(root: THREE.Object3D, progress: number, time: numb
     const posed = fall.clone().slerp(rise, groupT);
     obj.quaternion.copy(base).multiply(posed);
     if (breathe && (obj.name === BONE.spine2 || obj.name === BONE.lShoulder || obj.name === BONE.rShoulder)) {
-      obj.quaternion.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(breath, 0, 0)));
+      obj.quaternion.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, breath)));
     }
   });
   root.updateMatrixWorld(true);

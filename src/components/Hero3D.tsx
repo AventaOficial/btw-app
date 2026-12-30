@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { assetUrl, registerStage, setStageVisible, unregisterStage, webglAvailable, type StageHandle } from '../lib/btw3dEngine';
-import { createHatchUniforms, makeSolidHatchMaterial } from '../lib/hatchMaterial';
+import { registerStage, setStageVisible, unregisterStage, webglAvailable } from '../lib/btw3dEngine';
+import { createAthlete, makeGroundScribbles } from '../lib/athleteBody';
+import { createInkUniforms, makeInkScribbleMaterial } from '../lib/inkScribbleMaterial';
 import { applyRisePose, captureRestPose, listRigBones } from '../lib/humanoidRig';
 import { loadPose } from '../lib/poses';
 
@@ -14,6 +14,7 @@ type Props = {
 };
 
 const clamp01 = (n: number) => Math.max(0, Math.min(1, n));
+const CAM = { x: 0.0, y: 0.9, z: 4.12 };
 
 export default function Hero3D({ progress, ascii, pulse, preview }: Props) {
   const host = useRef<HTMLDivElement>(null);
@@ -33,60 +34,40 @@ export default function Hero3D({ progress, ascii, pulse, preview }: Props) {
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x000000);
     const camera = new THREE.PerspectiveCamera(28, 1, 0.05, 24);
-    camera.position.set(3.35, 1.18, 3.05);
-    camera.lookAt(0, 0.92, 0);
+    camera.position.set(CAM.x, CAM.y, CAM.z);
+    camera.lookAt(-0.02, 0.88, 0);
 
-    const uniforms = createHatchUniforms();
-    const material = makeSolidHatchMaterial(uniforms, 0xe6e6ea);
-    const key = new THREE.DirectionalLight(0xffffff, 1.55);
-    key.position.set(1.4, 2.2, 1.6);
-    const fill = new THREE.DirectionalLight(0xbdbdc4, 0.35);
-    fill.position.set(-1.6, 0.6, 0.8);
-    const rim = new THREE.DirectionalLight(0xffffff, 1.35);
-    rim.position.set(-0.4, 2.4, -1.8);
-    scene.add(key, fill, rim, new THREE.AmbientLight(0xffffff, 0.12));
+    const uniforms = createInkUniforms();
+    const material = makeInkScribbleMaterial(uniforms);
+    const key = new THREE.DirectionalLight(0xffffff, 1.7);
+    key.position.set(1.8, 2.4, 0.6);
+    const fill = new THREE.DirectionalLight(0xffffff, 0.42);
+    fill.position.set(-1.7, 0.8, 1.5);
+    const rim = new THREE.DirectionalLight(0xffffff, 1.15);
+    rim.position.set(0.4, 1.8, -1.9);
+    scene.add(key, fill, rim, new THREE.AmbientLight(0xffffff, 0.08));
 
-    const shadow = new THREE.Group();
-    const hatchMat = new THREE.LineBasicMaterial({ color: 0xb8b8bc, transparent: true, opacity: 0.55 });
-    for (let i = 0; i < 7; i++) {
-      const w = 0.42 - i * 0.035;
-      const y = 0.004;
-      const z = -0.08 + i * 0.028;
-      const geo = new THREE.BufferGeometry().setFromPoints([
-        new THREE.Vector3(-w, y, z),
-        new THREE.Vector3(w, y, z + 0.01),
-      ]);
-      shadow.add(new THREE.Line(geo, hatchMat));
-    }
+    const shadow = makeGroundScribbles();
     scene.add(shadow);
 
     let root: THREE.Object3D | null = null;
     let pulseT = -1;
     let pulseFrom = 0;
     let seenPulse = 0;
-    let disposed = false;
 
-    const loader = new GLTFLoader();
-    loader.load(assetUrl('models/humanoid.glb'), gltf => {
-      if (disposed) return;
-      root = gltf.scene;
-      root.rotation.y = -0.58;
-      root.traverse(obj => {
-        const mesh = obj as THREE.SkinnedMesh;
-        if (mesh.isMesh) {
-          mesh.visible = true;
-          mesh.material = material;
-          mesh.frustumCulled = false;
-        }
-      });
+    try {
+      root = createAthlete(material);
       scene.add(root);
       captureRestPose(root);
       const bones = listRigBones(root);
-      if (!bones.includes('mixamorigHips') || !bones.includes('mixamorigHead')) {
+      if (!bones.includes('hips') || !bones.includes('head')) {
         console.warn('Rig incompleto', bones);
       }
       setReady(true);
-    }, undefined, () => setFallback(true));
+    } catch (err) {
+      console.warn('No se pudo esculpir el atleta', err);
+      setFallback(true);
+    }
 
     const stage = registerStage({
       canvas: el,
@@ -98,6 +79,8 @@ export default function Hero3D({ progress, ascii, pulse, preview }: Props) {
         const state = live.current;
         stage!.ascii = state.ascii;
         shadow.visible = !state.ascii;
+        const groundMat = shadow.userData.groundMat as THREE.ShaderMaterial | undefined;
+        if (groundMat) groundMat.uniforms.uTime.value = time;
         uniforms.uTime.value = time;
         uniforms.uBoil.value = reduced ? 0 : 1;
         const mission = clamp01(state.progress / 100);
@@ -116,28 +99,32 @@ export default function Hero3D({ progress, ascii, pulse, preview }: Props) {
           else if (t < 0.5) pose = t / 0.5;
           else pose = 1 - ((t - 0.5) / 0.5) * (1 - pulseFrom);
           const dolly = reduced ? 0 : Math.sin(Math.min(1, t) * Math.PI) * 0.28;
-          camera.position.set(3.35, 1.18, 3.05 - dolly);
+          camera.position.set(CAM.x, CAM.y, CAM.z - dolly);
           uniforms.uRim.value = 0.55 + Math.sin(t * Math.PI) * 0.7;
           if (t >= 1) {
             pulseT = -1;
-            camera.position.set(3.35, 1.18, 3.05);
-            uniforms.uRim.value = 0.7;
+            camera.position.set(CAM.x, CAM.y, CAM.z);
+            uniforms.uRim.value = 0.78;
           }
         } else {
-          camera.position.set(3.35, 1.18, 3.05);
-          uniforms.uRim.value = 0.7;
+          camera.position.set(CAM.x, CAM.y, CAM.z);
+          uniforms.uRim.value = 0.78;
         }
-        camera.lookAt(0, 0.92, 0);
+        camera.lookAt(-0.02, 0.88, 0);
         if (root) applyRisePose(root, pose, time, !reduced);
         el.dataset.pose = pose.toFixed(3);
       },
       dispose: () => {
-        disposed = true;
         material.dispose();
-        hatchMat.dispose();
+        const mats = shadow.userData.materials as THREE.Material[] | undefined;
+        mats?.forEach(m => m.dispose());
         shadow.traverse(obj => {
-          const line = obj as THREE.Line;
-          if (line.geometry) line.geometry.dispose();
+          const mesh = obj as THREE.Mesh;
+          if (mesh.geometry) mesh.geometry.dispose();
+        });
+        root?.traverse(obj => {
+          const mesh = obj as THREE.SkinnedMesh;
+          if (mesh.isSkinnedMesh) mesh.geometry.dispose();
         });
       },
     });
