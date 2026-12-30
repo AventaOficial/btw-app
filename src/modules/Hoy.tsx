@@ -77,7 +77,7 @@ export default function Hoy({ missions, setMissions, onTab }: {
         {profile.goal && <p className="max-w-[46%] truncate text-right text-xs text-white/50">{profile.goal}</p>}
       </header>
       <CaidaAscenso progress={progress} pulse={pulse} />
-      <div className="flex justify-end"><button className="ghost !min-h-[36px] px-3 text-[11px]" onClick={() => setPulse(n => n + 1)}>Pulso</button></div>
+      <div className="flex justify-start"><button className="ghost !min-h-[36px] px-3 text-[11px]" onClick={() => setPulse(n => n + 1)}>Pulso</button></div>
       <button className="card tilt w-full text-center" onClick={() => setQ((q + 1) % QUOTES.length)}>
         <span key={q} className="display block text-2xl leading-tight">{QUOTES[q][0]}</span>
         <span className="mt-1 block text-xs text-white/50">{QUOTES[q][1]}</span>

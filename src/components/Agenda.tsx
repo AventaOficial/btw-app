@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import Timer from './Timer';
+import SegChip from './SegChip';
 import { day, usePersist } from '../store';
 import { pushToast } from '../lib/toast';
 type Block = { id: number; date: string; time: string; title: string; min: number; done: boolean };
@@ -17,7 +18,7 @@ export default function Agenda() {
   const stateOf = (b: Block) => now < mins(b.time) ? 'Pendiente' : now < mins(b.time) + b.min ? 'En curso' : 'Atrasado';
   const patch = (id: number, p: Partial<Block>) => setAll(all.map(b => b.id === id ? { ...b, ...p } : b));
   return <div className="card space-y-2"><h2 className="font-semibold">Agenda de hoy</h2>
-    <div className="flex gap-1">{['Todo', 'Mañana', 'Tarde', 'Noche'].map(s => <button key={s} className={`${s === filter ? 'ghost bg-white/15' : 'ghost'} min-w-0 flex-1 !px-1`} onClick={() => setFilter(s)}>{s}</button>)}</div>
+    <div className="flex gap-1">{['Todo', 'Mañana', 'Tarde', 'Noche'].map(s => <SegChip key={s} grow on={s === filter} onClick={() => setFilter(s)}>{s}</SegChip>)}</div>
     {!list.length && <p className="text-xs text-white/50">Sin bloques pendientes. Agrega uno.</p>}
     {list.map(b => {
       const state = stateOf(b);
