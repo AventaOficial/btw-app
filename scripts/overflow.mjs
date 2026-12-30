@@ -1,6 +1,6 @@
 // Lo carga verify.mjs. Requiere `npx playwright install chromium`
 import { chromium } from 'playwright';
-const b = await chromium.launch();
+const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--ignore-gpu-blocklist'] });
 const page = await b.newPage({ viewport: { width: 356, height: 850 } });
 await page.goto(`http://localhost:4173${process.env.BASE_PATH || '/'}`);
 let bad = 0;

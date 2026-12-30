@@ -56,6 +56,9 @@ Vercel publica aunque falle el workflow.
 El sitio publicado es público y el código incluye metas y cifras de ejemplo (Domo, ingreso base).
 Lo que registras se queda en tu navegador. No subas respaldos ni claves.
 
+## Modelo 3D del hero
+El humanoide articulado de Hoy usa `Xbot.glb` de los ejemplos de Three.js (licencia MIT), empaquetado en `public/models/humanoid.glb`. Crédito: Three.js authors / mrdoob.
+
 ## Pendiente / Plus
 Foto a escultura o trazo con IA, animaciones 3D de ejercicios y notificaciones nativas.
 

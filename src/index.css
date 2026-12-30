@@ -145,6 +145,7 @@ button:focus-visible, input:focus-visible, a:focus-visible, summary:focus-visibl
 @keyframes dissolve { to { opacity: 0; filter: blur(2px); } }
 
 .hero-stage { position: relative; }
+.scrub { touch-action: none; cursor: ew-resize; }
 .grain { pointer-events: none; position: absolute; inset: 0; width: 100%; height: 100%; opacity: .55; mix-blend-mode: overlay; }
 .punch { animation: punch 120ms steps(2, end); }
 @keyframes punch { 0% { filter: blur(6px); } 100% { filter: blur(0); } }
