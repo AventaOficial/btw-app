@@ -1,13 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import Hero3D from './Hero3D';
+import ParticleTelemetryArt from './ParticleTelemetryArt';
 import Num from './Num';
-
-type HatchMode = 'trazo' | 'ascii';
 
 export default function CaidaAscenso({
   progress, pulse,
 }: { progress: number; beat?: string; pulse: number }) {
-  const [mode, setMode] = useState<HatchMode>('trazo');
   const [preview, setPreview] = useState<number | null>(null);
   const bar = useRef<HTMLDivElement>(null);
 
@@ -34,12 +31,9 @@ export default function CaidaAscenso({
     <div className="space-y-2">
       <div className="flex items-center justify-between">
         <p className="label">Caída → Ascenso</p>
-        <div className="flex rounded-full border border-white/10 p-0.5">
-          <button className={`hit rounded-full px-3 text-[11px] ${mode === 'trazo' ? 'bg-white/15' : 'text-white/45'}`} onClick={() => setMode('trazo')}>Trazo</button>
-          <button className={`hit rounded-full px-3 text-[11px] ${mode === 'ascii' ? 'bg-white/15' : 'text-white/45'}`} onClick={() => setMode('ascii')}>ASCII</button>
-        </div>
+        <p className="label">Partículas</p>
       </div>
-      <Hero3D progress={progress} ascii={mode === 'ascii'} pulse={pulse} preview={preview} />
+      <ParticleTelemetryArt progress={shown} pulse={pulse} />
       <div
         ref={bar}
         className="scrub px-2"
