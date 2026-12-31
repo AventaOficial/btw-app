@@ -218,7 +218,7 @@ async function runViewport(browser, vp) {
 
   await step(vp.name, 'assets', async () => {
     const root = BASE.endsWith('/') ? BASE : `${BASE}/`;
-    for (const asset of ['manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'poses/caida.png', 'poses/ascenso.png']) {
+    for (const asset of ['manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'poses/caida.png', 'poses/ascenso.png', 'art/caida-ascenso.jpg', 'art/why-not-me.jpg', 'art/sisyphus.jpg', 'art/vitruvian.jpg', 'art/shadow-punch.jpg', 'art/atlas.jpg']) {
       const res = await page.request.get(new URL(asset, root).href);
       if (res.status() !== 200) note(vp.name, `asset ${asset} ${res.status()}`);
     }

@@ -57,8 +57,8 @@ Vercel publica aunque falle el workflow.
 El sitio publicado es público y el código incluye metas y cifras de ejemplo (Domo, ingreso base).
 Lo que registras se queda en tu navegador. No subas respaldos ni claves.
 
-## Modelo 3D del hero
-Hoy usa un atleta articulado esculpido en la app, con shader de tinta blanca. El respaldo sin WebGL usa `public/poses/caida.png` y `ascenso.png`.
+## Hero de partículas en Hoy
+Hoy muestra las seis obras de BTW como nubes de partículas blancas sobre negro, con telemetría, código y líneas de targeting. La primera obra interpola caída y ascenso según el progreso. El atleta 3D permanece en el código como motor previo.
 
 ## Persistencia
 Todo vive en `localStorage`. En Hoy, **Respaldo** descarga o restaura un JSON. Las misiones se desmarcan al cambiar de día, sin borrar el historial de salud, agenda ni finanzas.
